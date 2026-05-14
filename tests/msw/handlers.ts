@@ -3,7 +3,7 @@ import { http, HttpResponse } from "msw"
 import { API_URL } from "@/lib/env"
 import { AUTH_PATHS } from "@/services/auth/paths"
 import { QURAN_PATHS } from "@/services/quran/paths"
-import type { Ayah, Surah } from "@/services/quran/types"
+import type { Ayah, Surah, TranslationSource } from "@/services/quran/types"
 import { SEARCH_PATHS } from "@/services/search/paths"
 import type {
   SearchExecutionSummary,
@@ -66,6 +66,17 @@ function fakeAyah(surahNumber: number, numberInSurah: number): Ayah {
   }
 }
 
+export const FAKE_TRANSLATION_SOURCES: TranslationSource[] = [
+  {
+    id: 10,
+    name: "Test English",
+    language_code: "en",
+    translator: "Example Translator",
+    provider: "tanzil",
+    external_id: "en.test",
+  },
+]
+
 export const quranHandlers = [
   http.get(url(QURAN_PATHS.surahs), ({ request }) => {
     const params = new URL(request.url).searchParams
@@ -100,9 +111,13 @@ export const quranHandlers = [
     const search = new URL(request.url).searchParams
     const pageSize = Number(search.get("page_size") ?? 20)
     const page = Number(search.get("page") ?? 1)
-    const all = Array.from({ length: surah.ayah_count }, (_, i) =>
-      fakeAyah(number, i + 1)
-    )
+    const withTranslation = search.has("translation_source_id")
+    const all = Array.from({ length: surah.ayah_count }, (_, i) => {
+      const ayah = fakeAyah(number, i + 1)
+      return withTranslation
+        ? { ...ayah, translation: `Translation ${i + 1}` }
+        : ayah
+    })
     const start = (page - 1) * pageSize
     const slice = all.slice(start, start + pageSize)
     const hasMore = start + pageSize < all.length
@@ -115,6 +130,15 @@ export const quranHandlers = [
       results: slice,
     })
   }),
+
+  http.get(url(QURAN_PATHS.translationSources), () =>
+    HttpResponse.json({
+      count: FAKE_TRANSLATION_SOURCES.length,
+      next: null,
+      previous: null,
+      results: FAKE_TRANSLATION_SOURCES,
+    })
+  ),
 ]
 
 export const FAKE_FEATURED_WORKSPACE: Workspace = {

@@ -112,6 +112,26 @@
       "nextSurah": "بعدی",
       "pagerLabel": "پیمایش سوره"
     },
+    "overview": {
+      "modeLabel": "نمایش",
+      "reader": "خواندن",
+      "overview": "نمای کلی",
+      "boardLabel": "نمای کلی بخش‌بندی سوره",
+      "zoomIn": "بزرگ‌نمایی",
+      "zoomOut": "کوچک‌نمایی",
+      "resetZoom": "بازنشانی نمایش",
+      "gapBlockLabel": "آیات خارج از بخش‌بندی",
+      "contentModeLabel": "محتوای نمای کلی",
+      "contentMode": {
+        "text": "متن",
+        "summary": "خلاصه",
+        "title": "عنوان",
+        "translation": "ترجمه"
+      },
+      "translationSourceLabel": "منبع ترجمه",
+      "translationSourcePlaceholder": "انتخاب ترجمه",
+      "translationSourceLoading": "در حال بارگذاری ترجمه‌ها"
+    },
     "spine": {
       "label": "ستون موضوعی",
       "jumpTo": "رفتن به {title}",

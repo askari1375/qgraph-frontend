@@ -7,8 +7,10 @@ import type {
   Ayah,
   ListSurahAyahsParams,
   ListSurahsParams,
+  ListTranslationSourcesParams,
   Paginated,
   Surah,
+  TranslationSource,
 } from "./types"
 
 export const listSurahs = cache(
@@ -38,18 +40,45 @@ export const listSurahAyahs = cache(
   }
 )
 
-export const getAllSurahAyahs = cache(async (number: number): Promise<Ayah[]> => {
-  const ayahs: Ayah[] = []
-  let page = 1
-  while (true) {
-    const res = await listSurahAyahs(number, {
-      page,
-      page_size: 300,
-      ordering: "number_in_surah",
-    })
-    ayahs.push(...res.results)
-    if (!res.next) break
-    page += 1
+export const getAllSurahAyahs = cache(
+  async (
+    number: number,
+    params: Omit<ListSurahAyahsParams, "page"> = {}
+  ): Promise<Ayah[]> => {
+    const ayahs: Ayah[] = []
+    let page = 1
+    while (true) {
+      const res = await listSurahAyahs(number, {
+        ...params,
+        page,
+        page_size: params.page_size ?? 300,
+        ordering: params.ordering ?? "number_in_surah",
+      })
+      ayahs.push(...res.results)
+      if (!res.next) break
+      page += 1
+    }
+    return ayahs
   }
-  return ayahs
-})
+)
+
+export const listTranslationSources = cache(
+  async (
+    params: ListTranslationSourcesParams = {}
+  ): Promise<Paginated<TranslationSource>> => {
+    const res = await apiClient.get<Paginated<TranslationSource>>(
+      QURAN_PATHS.translationSources,
+      { params }
+    )
+    return res.data
+  }
+)
+
+export const getTranslationSource = cache(
+  async (id: number): Promise<TranslationSource> => {
+    const res = await apiClient.get<TranslationSource>(
+      QURAN_PATHS.translationSourceDetail(id)
+    )
+    return res.data
+  }
+)

@@ -42,7 +42,7 @@ export function VersionPicker({
   }
 
   return (
-    <div className="mx-auto mb-6 flex max-w-2xl items-center justify-end gap-2">
+    <div className="flex items-center gap-2">
       <Label
         htmlFor={SELECT_ID}
         className="text-[0.7rem] uppercase tracking-[0.22em] text-muted-foreground"

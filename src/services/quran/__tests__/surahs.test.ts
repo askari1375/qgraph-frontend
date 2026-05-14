@@ -9,6 +9,7 @@ import {
   getSurah,
   listSurahAyahs,
   listSurahs,
+  listTranslationSources,
 } from "../surahs"
 
 import { server } from "../../../../tests/msw/server"
@@ -76,6 +77,35 @@ describe("getAllSurahAyahs", () => {
     expect(ayahs.map((a) => a.number_in_surah)).toEqual([1, 2, 3, 4, 5, 6, 7])
   })
 
+  it("forwards a translation source id while collecting all ayahs", async () => {
+    let seenSourceId: string | null = null
+    server.use(
+      http.get(`${API_URL}/api/v1/quran/surahs/51/ayahs/`, ({ request }) => {
+        const params = new URL(request.url).searchParams
+        seenSourceId = params.get("translation_source_id")
+        return HttpResponse.json({
+          count: 1,
+          next: null,
+          previous: null,
+          results: [
+            {
+              number_global: 51001,
+              surah_number: 51,
+              number_in_surah: 1,
+              text_ar: "آية",
+              translation: "Translation",
+            },
+          ],
+        })
+      })
+    )
+
+    const ayahs = await getAllSurahAyahs(51, { translation_source_id: 10 })
+
+    expect(seenSourceId).toBe("10")
+    expect(ayahs[0].translation).toBe("Translation")
+  })
+
   it("follows pagination and returns the full surah for multi-page results", async () => {
     let calls = 0
     // Matches the real backend's 200-item cap regardless of requested page_size.
@@ -139,5 +169,16 @@ describe("getAllSurahAyahs", () => {
     const ayahs = await getAllSurahAyahs(50)
     expect(calls).toBe(1)
     expect(ayahs).toHaveLength(3)
+  })
+})
+
+describe("listTranslationSources", () => {
+  it("returns translation source metadata", async () => {
+    const data = await listTranslationSources({ page_size: 50 })
+    expect(data.results[0]).toMatchObject({
+      id: 10,
+      language_code: "en",
+      external_id: "en.test",
+    })
   })
 })

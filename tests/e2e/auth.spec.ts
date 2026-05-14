@@ -43,6 +43,6 @@ test.describe("authentication", () => {
     await page.goto("/auth/account")
 
     await expect(page).toHaveURL(/\/auth\/sign-in\?next=%2Fauth%2Faccount/)
-    await expect(page.getByText("Welcome back")).toBeVisible()
+    await expect(page.getByText("Welcome back", { exact: true })).toBeVisible()
   })
 })

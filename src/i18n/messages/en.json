@@ -112,6 +112,26 @@
       "nextSurah": "Next",
       "pagerLabel": "Surah navigation"
     },
+    "overview": {
+      "modeLabel": "View",
+      "reader": "Reader",
+      "overview": "Overview",
+      "boardLabel": "Whole-surah segmentation overview",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetZoom": "Fit to screen",
+      "gapBlockLabel": "Ayahs not part of any segment",
+      "contentModeLabel": "Overview content",
+      "contentMode": {
+        "text": "Text",
+        "summary": "Summary",
+        "title": "Title",
+        "translation": "Translation"
+      },
+      "translationSourceLabel": "Translation source",
+      "translationSourcePlaceholder": "Select translation",
+      "translationSourceLoading": "Loading translations"
+    },
     "spine": {
       "label": "Theme spine",
       "jumpTo": "Jump to {title}",

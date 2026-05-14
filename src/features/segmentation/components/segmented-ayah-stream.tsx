@@ -1,9 +1,6 @@
 import { getTranslations } from "next-intl/server"
 
-import { getAllSurahAyahs } from "@/services/quran"
-import { getAllSegments } from "@/services/segmentation"
-
-import { groupSegments } from "../lib/group-segments"
+import type { SegmentBlock } from "../lib/group-segments"
 import { buildSpineItems } from "../lib/spine-items"
 
 import { SegmentCard } from "./segment-card"
@@ -11,19 +8,11 @@ import { ThemeSpine } from "./theme-spine"
 import { UncoveredBlock } from "./uncovered-block"
 
 export async function SegmentedAyahStream({
-  surahNumber,
-  versionPublicId,
+  blocks,
 }: {
-  surahNumber: number
-  versionPublicId: string
+  blocks: SegmentBlock[]
 }) {
   const t = await getTranslations("segmentation.reader")
-  const [ayahs, segments] = await Promise.all([
-    getAllSurahAyahs(surahNumber),
-    getAllSegments(versionPublicId),
-  ])
-
-  const blocks = groupSegments(ayahs, segments)
   const { items: spineItems } = buildSpineItems(blocks)
 
   const ayahLabel = (ayah: { number_in_surah: number; surah_number: number }) =>

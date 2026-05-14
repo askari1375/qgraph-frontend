@@ -14,6 +14,20 @@ export type Ayah = {
   surah_number: number
   number_in_surah: number
   text_ar: string
+  translation?: string | null
+}
+
+export type TranslationSource = {
+  id: number
+  name: string
+  language_code: string
+  translator?: string
+  provider?: "tanzil" | "other"
+  external_id: string
+  last_update?: string
+  source?: string
+  license?: string
+  notes?: string
 }
 
 export type Paginated<T> = {
@@ -34,6 +48,16 @@ export type ListSurahsParams = {
 export type ListSurahAyahsParams = {
   page?: number
   page_size?: number
+  search?: string
+  ordering?: string
+  translation_source_id?: number
+}
+
+export type ListTranslationSourcesParams = {
+  page?: number
+  page_size?: number
+  language_code?: string
+  provider?: "tanzil" | "other"
   search?: string
   ordering?: string
 }

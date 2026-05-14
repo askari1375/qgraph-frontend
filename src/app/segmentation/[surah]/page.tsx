@@ -15,8 +15,14 @@ import {
   SURAH_TAWBAH_NUMBER,
 } from "@/features/quran/lib/constants"
 import { parseSurahNumber } from "@/features/quran/lib/parse"
+import { OverviewModeShell } from "@/features/segmentation/components/overview-mode-shell"
+import { SegmentationToolbar } from "@/features/segmentation/components/segmentation-toolbar"
 import { SegmentedAyahStream } from "@/features/segmentation/components/segmented-ayah-stream"
-import { VersionPicker } from "@/features/segmentation/components/version-picker"
+import { loadSegmentation } from "@/features/segmentation/lib/load-segmentation"
+import {
+  parseView,
+  VIEW_OVERVIEW,
+} from "@/features/segmentation/lib/view-param"
 import { getSurah } from "@/services/quran"
 import {
   getFeaturedWorkspace,
@@ -25,7 +31,7 @@ import {
 } from "@/services/segmentation"
 
 type Params = Promise<{ surah: string }>
-type Search = Promise<{ v?: string }>
+type Search = Promise<{ v?: string; view?: string }>
 
 async function loadVersions(
   surahNumber: number
@@ -89,9 +95,12 @@ export default async function SegmentationReaderPage({
   searchParams: Search
 }) {
   const { surah } = await params
-  const { v } = await searchParams
+  const { v, view: rawView } = await searchParams
   const number = parseSurahNumber(surah)
   if (number === null) notFound()
+
+  const view = parseView(rawView)
+  const isOverview = view === VIEW_OVERVIEW
 
   const [data, versions] = await Promise.all([
     getSurah(number),
@@ -103,27 +112,42 @@ export default async function SegmentationReaderPage({
 
   const currentVersion = pickCurrentVersion(versions, v)
 
+  const containerWidth = isOverview ? "max-w-6xl" : "max-w-3xl"
+
   return (
     <>
       <SiteHeader />
       <main className="flex-1">
         <article
           aria-labelledby={`surah-${data.number}-name`}
-          className="mx-auto max-w-3xl px-6 pb-20"
+          className={`mx-auto ${containerWidth} px-6 pb-20`}
         >
           <SurahHeader surah={data} i18nNamespace="segmentation.reader" />
-          {showBismillah ? <Bismillah /> : null}
+          {!isOverview && showBismillah ? <Bismillah /> : null}
 
           {currentVersion ? (
             <>
-              <VersionPicker
-                versions={versions}
-                currentPublicId={currentVersion.public_id}
-              />
-              <SegmentedAyahStream
-                surahNumber={data.number}
-                versionPublicId={currentVersion.public_id}
-              />
+              {isOverview ? (
+                <OverviewModeContent
+                  surahNumber={data.number}
+                  versionPublicId={currentVersion.public_id}
+                  versions={versions}
+                  currentVersionPublicId={currentVersion.public_id}
+                />
+              ) : (
+                <>
+                  <SegmentationToolbar
+                    versions={versions}
+                    currentVersionPublicId={currentVersion.public_id}
+                    view={view}
+                    align="narrow"
+                  />
+                  <ReaderModeContent
+                    surahNumber={data.number}
+                    versionPublicId={currentVersion.public_id}
+                  />
+                </>
+              )}
             </>
           ) : (
             <SegmentationEmptyState />
@@ -138,6 +162,39 @@ export default async function SegmentationReaderPage({
       </main>
       <SiteFooter />
     </>
+  )
+}
+
+async function ReaderModeContent({
+  surahNumber,
+  versionPublicId,
+}: {
+  surahNumber: number
+  versionPublicId: string
+}) {
+  const { blocks } = await loadSegmentation(surahNumber, versionPublicId)
+  return <SegmentedAyahStream blocks={blocks} />
+}
+
+async function OverviewModeContent({
+  surahNumber,
+  versionPublicId,
+  versions,
+  currentVersionPublicId,
+}: {
+  surahNumber: number
+  versionPublicId: string
+  versions: SegmentationVersion[]
+  currentVersionPublicId: string
+}) {
+  const { blocks } = await loadSegmentation(surahNumber, versionPublicId)
+  return (
+    <OverviewModeShell
+      blocks={blocks}
+      surahNumber={surahNumber}
+      versions={versions}
+      currentVersionPublicId={currentVersionPublicId}
+    />
   )
 }
 
