@@ -14,11 +14,13 @@ The dev server expects a Django backend at `http://127.0.0.1:8000` for anything 
 
 ## Documentation
 
+- **[docs/README.md](./docs/README.md)** — the docs index.
 - **[docs/development.md](./docs/development.md)** — running locally, command cheat-sheet, env vars.
 - **[docs/testing.md](./docs/testing.md)** — unit (Vitest) + E2E (Playwright): how to run, how to write.
 - **[docs/architecture.md](./docs/architecture.md)** — tour of `src/` (routes, features, services, lib, i18n).
+- **[docs/api-client.md](./docs/api-client.md)** — shared API client, CSRF, JWT refresh, guest search tokens.
+- **[docs/features/](./docs/features/)** — auth, Quran, search, segmentation, and references feature docs.
 - **[CLAUDE.md](./CLAUDE.md)** — operational rules and conventions (authoritative).
-- **[.ai/bootstrap/](./.ai/bootstrap/)** — longer-form bootstrap docs (project overview, backend contract, frontend best practices).
 
 ## Most-used commands
 

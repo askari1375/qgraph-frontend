@@ -12,7 +12,7 @@
  * the hint exists so the viewport can size its transformed surface in a way
  * that "fits" the viewport at initial scale.
  *
- * The DP follows .ai/segmentation/06-mathemacal-modeling-and-dp-solution.md:
+ * Dynamic-programming objective:
  *   minimize  sum_{j=1..K} (S_j - T)^2,    T = A / K
  *   subject to: consecutive grouping, original order preserved, every group
  *               non-empty.

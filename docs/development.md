@@ -2,64 +2,98 @@
 
 ## Prerequisites
 
-- **Node.js ≥ 20** (see `engines` in `package.json` if set; otherwise check CI).
-- **npm** (repo uses `package-lock.json`).
-- **Django backend running at `http://127.0.0.1:8000`** for anything that touches real data (Quran reader, auth, search). The surahs/ayahs endpoints are public (`security: []`), so the Quran pages don't need you to be signed in — they just need the backend reachable.
-- **Playwright E2E does not require Django** by default; it uses a dedicated mock backend on `http://127.0.0.1:18000`.
+- Node.js 20 or newer.
+- npm; this repo uses `package-lock.json`.
+- A Django backend at `http://127.0.0.1:8000` for real data-driven pages.
+- Playwright's Chromium browser for E2E tests.
 
-The backend URL is set via `NEXT_PUBLIC_API_URL` in `.env.local`. Default used in tests: `http://127.0.0.1:8000`.
+Search async completion depends on the backend stack being fully alive
+(Django, Redis/Celery, and the AI service behind Django). The frontend itself
+only talks to Django.
 
-## First-time setup
+## First-Time Setup
 
 ```bash
 npm install
-npx playwright install chromium   # one-time browser download for E2E
+npx playwright install chromium
 ```
 
-## Commands cheat-sheet
+Create `.env.local` from `.env.example` if it is missing:
+
+```env
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000
+NEXT_PUBLIC_ENABLE_SENTRY=false
+NEXT_PUBLIC_SENTRY_DSN=
+SENTRY_DSN=
+NEXT_PUBLIC_LOG_LEVEL=info
+```
+
+## Commands
 
 | What | Command |
 | --- | --- |
-| Run the dev server | `npm run dev` (binds `127.0.0.1:3000`) |
+| Run dev server | `npm run dev` |
 | Production build | `npm run build` |
-| Serve a built app | `npm start` |
+| Serve production build | `npm start` |
 | Lint | `npm run lint` |
-| Type-check (no emit) | `npm run typecheck` |
-| Unit / component tests, one-shot | `npm test` |
-| Unit tests with coverage | `npm run test:coverage` |
-| Unit / component tests, watch | `npm run test:watch` |
-| E2E tests (headless) | `npm run test:e2e` |
-| E2E tests, interactive UI mode | `npm run test:e2e:ui` |
-| Open the last E2E HTML report | `npm run test:e2e:report` |
+| Type-check | `npm run typecheck` |
+| Unit/component tests | `npm test` |
+| Unit/component tests with coverage | `npm run test:coverage` |
+| Unit/component tests in watch mode | `npm run test:watch` |
+| Playwright E2E | `npm run test:e2e` |
+| Playwright UI mode | `npm run test:e2e:ui` |
+| Open E2E HTML report | `npm run test:e2e:report` |
 
-Playwright auto-starts `npm run dev` for E2E runs, and reuses it if it's already running locally (`reuseExistingServer: true` in dev — see `playwright.config.ts`). This means you can keep `npm run dev` open in another terminal while iterating on specs.
-E2E also auto-starts `tests/e2e/mock-backend.mjs` on `:18000`, so it won’t collide with Django on `:8000`.
+`npm run dev` binds to `127.0.0.1:3000`.
 
-## Environment variables
+## Environment Variables
 
-- Parsed at startup through a Zod schema in `src/lib/env.ts` (fails fast on missing required vars).
-- `NEXT_PUBLIC_*` is **public** — never put secrets there.
-- Generate one-off secrets with `openssl rand -base64 32`.
+Public env is parsed through `src/lib/env.ts` at startup. Invalid values fail
+fast.
 
-Current frontend env vars:
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | Django API origin. Required. |
+| `NEXT_PUBLIC_SITE_URL` | Public frontend origin for metadata and canonical URLs. Defaults to local dev. |
+| `NEXT_PUBLIC_ENABLE_SENTRY` | Enables Sentry when set to `true`. Defaults to `false`. |
+| `NEXT_PUBLIC_SENTRY_DSN` | Browser Sentry DSN. Optional. |
+| `SENTRY_DSN` | Server/edge Sentry DSN. Optional. |
+| `NEXT_PUBLIC_LOG_LEVEL` | `debug`, `info`, `warn`, `error`, or `silent`. Defaults to `info`. |
 
-- `NEXT_PUBLIC_API_URL` — Django API base URL.
-- `NEXT_PUBLIC_SITE_URL` — public site origin for SEO/canonical generation.
-- `NEXT_PUBLIC_ENABLE_SENTRY` — enables/disables Sentry wiring (`false` in local dev).
-- `NEXT_PUBLIC_SENTRY_DSN` — optional browser DSN.
-- `SENTRY_DSN` — optional server/edge DSN.
-- `NEXT_PUBLIC_LOG_LEVEL` — one of `debug|info|warn|error|silent`.
+Every `NEXT_PUBLIC_*` value is bundled for the browser. Never put secrets in
+public env.
 
-## Pre-commit checks
+## Local Backend Expectations
 
-Pre-commit hooks are configured with Husky + lint-staged:
+For most frontend work, Django running on `:8000` is enough:
 
-- staged TS/TSX files: ESLint + related Vitest tests
-- staged JS files: ESLint
-- full repo typecheck
+- Quran and references are read-only public API calls.
+- Auth relies on Django cookies, CSRF, and JWT endpoints.
+- Segmentation reads public featured workspace/version/segment endpoints.
+- Search submit works as a guest, but async results require the backend worker
+  path to finish the execution.
 
-After cloning, run `npm install` (or `npm run prepare`) to ensure hooks are installed.
+Playwright does not require Django by default. `playwright.config.ts` starts a
+small local mock backend on `127.0.0.1:18000` and points the Next dev server at
+it with `NEXT_PUBLIC_API_URL`.
 
-## RTL / i18n notes
+## Pre-Commit Checks
 
-UI copy lives in `src/i18n/messages/{en,fa}.json`. Whenever you add user-facing strings, add them in **both** files. The root layout sets `dir="rtl"` for `fa` automatically via `directionFor(locale)`. Use Tailwind logical properties (`ps-*`, `pe-*`, `start-*`, `end-*`) for all layout — never `pl-*` / `left-*`. See `CLAUDE.md` for the full rules.
+Husky and lint-staged are configured through `package.json`.
+
+- Staged TS/TSX files run ESLint and related Vitest tests.
+- Staged JS files run ESLint.
+- The repo also runs a full TypeScript check.
+
+Run `npm install` after cloning so the `prepare` script installs hooks.
+
+## Adding User-Facing Text
+
+Add every user-facing string to both message files:
+
+- `src/i18n/messages/en.json`
+- `src/i18n/messages/fa.json`
+
+The root layout sets `dir` from the active locale. Use logical layout utilities
+so the same component works in LTR and RTL.
