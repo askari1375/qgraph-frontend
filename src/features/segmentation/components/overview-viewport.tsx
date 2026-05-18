@@ -290,15 +290,18 @@ export function OverviewViewport({
       raf = requestAnimationFrame(() => {
         if (cancelled) return
         const measurements = collectOverflowMeasurements(root)
-        let settled = false
-        setFitState((current) => {
-          const next = getNextOverviewFitState(current, measurements)
-          if (next === current) {
-            settled = true
-          }
-          return next
-        })
-        if (settled) setGeometrySettled(true)
+        // Compute next state synchronously against the closure's fitState so we
+        // can both decide what to do AND know whether geometry has settled
+        // without depending on React batching the state updater synchronously
+        // (React 18+ batches `setState` updaters from rAF callbacks, so any
+        // flag set inside the updater is not yet visible to code that runs
+        // right after the `setState` call).
+        const next = getNextOverviewFitState(fitState, measurements)
+        if (next === fitState) {
+          setGeometrySettled(true)
+        } else {
+          setFitState(next)
+        }
       })
     }
 
@@ -316,9 +319,7 @@ export function OverviewViewport({
     layout,
     boardWidth,
     boardHeight,
-    fitState.areaMultiplier,
-    fitState.contentScale,
-    fitState.lowDetailKeys,
+    fitState,
     geometrySettled,
     contentFitKey,
   ])
