@@ -22,7 +22,7 @@ export async function SegmentedAyahStream({
     })
 
   return (
-    <>
+    <div className="relative">
       <ThemeSpine items={spineItems} />
       <section
         aria-label={t("ayahStreamLabel")}
@@ -48,6 +48,6 @@ export async function SegmentedAyahStream({
           )
         })}
       </section>
-    </>
+    </div>
   )
 }

@@ -59,9 +59,9 @@ export function ThemeSpine({ items }: { items: SpineItem[] }) {
   return (
     <nav
       aria-label={t("label")}
-      className="pointer-events-none fixed inset-inline-end-3 top-1/2 z-30 hidden h-[70vh] max-h-[70vh] -translate-y-1/2 md:block"
+      className="pointer-events-none absolute inset-y-0 start-0 z-30 hidden md:block"
     >
-      <div className="pointer-events-auto flex h-full flex-col items-end">
+      <div className="pointer-events-auto sticky top-[15vh] flex h-[70vh] flex-col items-end">
         {items.map((item) => {
           const isActive = activeId === item.targetId
           const baseClass = cn(
