@@ -136,7 +136,7 @@ export default async function SegmentationReaderPage({
             {t("indexLinkLabel")}
           </Link>
           <SurahHeader surah={data} i18nNamespace="segmentation.reader" />
-          {!isOverview && showBismillah ? <Bismillah /> : null}
+          {showBismillah ? <Bismillah /> : null}
 
           {currentVersion ? (
             <>
