@@ -1,4 +1,6 @@
+import { ArrowLeft } from "lucide-react"
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 
@@ -60,7 +62,10 @@ export default async function SurahReaderPage({ params }: { params: Params }) {
   const number = parseSurahNumber(surah)
   if (number === null) notFound()
 
-  const data = await getSurah(number)
+  const [data, t] = await Promise.all([
+    getSurah(number),
+    getTranslations("quran.reader"),
+  ])
 
   const showBismillah =
     data.number !== SURAH_FATIHA_NUMBER && data.number !== SURAH_TAWBAH_NUMBER
@@ -73,6 +78,17 @@ export default async function SurahReaderPage({ params }: { params: Params }) {
           aria-labelledby={`surah-${data.number}-name`}
           className="mx-auto max-w-3xl px-6 pb-20"
         >
+          <Link
+            href="/quran"
+            aria-label={t("indexLinkAria")}
+            className="group mt-6 inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.22em] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm"
+          >
+            <ArrowLeft
+              aria-hidden
+              className="size-3 transition-transform group-hover:-translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:translate-x-0.5"
+            />
+            {t("indexLinkLabel")}
+          </Link>
           <SurahHeader surah={data} />
           {showBismillah ? <Bismillah /> : null}
           <AyahStream surahNumber={data.number} />

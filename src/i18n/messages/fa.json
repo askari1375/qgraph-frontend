@@ -104,6 +104,8 @@
       "bismillahLabel": "بسم‌الله",
       "ayahScreenReaderLabel": "آیه‌ی {ayah} از سوره‌ی {surah}",
       "backToIndex": "→ همه‌ی سوره‌ها",
+      "indexLinkLabel": "همه‌ی سوره‌ها",
+      "indexLinkAria": "بازگشت به فهرست سوره‌ها",
       "gapBlockLabel": "آیات خارج از بخش‌بندی",
       "meccan": "مکی",
       "medinan": "مدنی",
@@ -351,7 +353,9 @@
       "ayahStreamLabel": "آیات",
       "bismillahLabel": "بسم‌الله",
       "ayahScreenReaderLabel": "آیه‌ی {ayah} از سوره‌ی {surah}",
-      "backToIndex": "→ فهرست سوره‌ها"
+      "backToIndex": "→ فهرست سوره‌ها",
+      "indexLinkLabel": "فهرست سوره‌ها",
+      "indexLinkAria": "بازگشت به فهرست سوره‌ها"
     },
     "readerMetadata": {
       "title": "سوره‌ی {transliteration}",

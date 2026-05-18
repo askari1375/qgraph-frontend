@@ -1,3 +1,4 @@
+import { toArabicDigits } from "@/features/quran/lib/format"
 import type { Ayah, TranslationSource } from "@/services/quran"
 
 import type { SegmentBlock } from "./group-segments"
@@ -100,8 +101,14 @@ export function buildOverviewBlockContents({
         : makeRangeFallback(block)
     }
 
+    const dir = directionForLanguage(translationSource?.language_code)
+    const formatNumber = dir === "rtl" ? toArabicDigits : String
     const translatedText = block.ayahs
-      .map((ayah) => translationsByAyah.get(ayah.number_global)?.trim())
+      .map((ayah) => {
+        const text = translationsByAyah.get(ayah.number_global)?.trim()
+        if (!hasText(text)) return null
+        return `${text} (${formatNumber(ayah.number_in_surah)})`
+      })
       .filter(hasText)
       .join(" ")
 
@@ -110,7 +117,7 @@ export function buildOverviewBlockContents({
     return {
       kind: "plain",
       text: translatedText,
-      dir: directionForLanguage(translationSource?.language_code),
+      dir,
       lang: translationSource?.language_code,
     }
   })

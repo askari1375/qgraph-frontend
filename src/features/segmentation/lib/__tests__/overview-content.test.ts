@@ -63,7 +63,7 @@ describe("overview content", () => {
     expect(contents[0]).toMatchObject({ kind: "plain", text: "1–2" })
   })
 
-  it("joins translations by ayah global number", () => {
+  it("joins translations and suffixes each ayah with its surah-local number", () => {
     const translations = new Map([
       [1001, "First translation"],
       [1002, "Second translation"],
@@ -82,9 +82,34 @@ describe("overview content", () => {
 
     expect(contents[0]).toMatchObject({
       kind: "plain",
-      text: "First translation Second translation",
+      text: "First translation (1) Second translation (2)",
       dir: "ltr",
       lang: "en",
+    })
+  })
+
+  it("uses Arabic-Indic digits for RTL translation languages", () => {
+    const translations = new Map([
+      [1001, "ترجمه‌ی اول"],
+      [1002, "ترجمه‌ی دوم"],
+    ])
+    const contents = buildOverviewBlockContents({
+      blocks,
+      mode: "translation",
+      translationsByAyah: translations,
+      translationSource: {
+        id: 11,
+        name: "Persian",
+        language_code: "fa",
+        external_id: "fa.test",
+      },
+    })
+
+    expect(contents[0]).toMatchObject({
+      kind: "plain",
+      text: "ترجمه‌ی اول (١) ترجمه‌ی دوم (٢)",
+      dir: "rtl",
+      lang: "fa",
     })
   })
 
