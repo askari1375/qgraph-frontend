@@ -19,6 +19,24 @@ describe("planOverviewLayout — K bucketing", () => {
     expect(out.columnCount).toBe(1)
   })
 
+  it("allows two columns for large mobile-portrait inputs", () => {
+    const out = planOverviewLayout({
+      segments: segs(700, 700, 700, 700),
+      aspectRatio: 0.5,
+    })
+
+    expect(out.columnCount).toBe(2)
+  })
+
+  it("keeps small mobile-portrait inputs in one column", () => {
+    const out = planOverviewLayout({
+      segments: segs(400, 400, 400, 400),
+      aspectRatio: 0.5,
+    })
+
+    expect(out.columnCount).toBe(1)
+  })
+
   it("uses max-K of 2 for portrait-ish tablet aspects", () => {
     const out = planOverviewLayout({
       segments: segs(10, 10, 10, 10),

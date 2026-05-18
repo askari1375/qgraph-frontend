@@ -119,6 +119,8 @@ Overview layout is planned by `planOverviewLayout()`:
 
 - treats viewport aspect buckets as a maximum column count, then evaluates
   candidate column counts to avoid narrow columns
+- allows two-column candidates in very portrait viewports only when Arabic
+  text length exceeds the mobile threshold
 - computes an effective area weight per segment via `computeSegmentAreaWeight()`
   (currently linear in Arabic character count plus a fixed card chrome offset;
   the helper is the single place to swap in a piecewise or saturating model)

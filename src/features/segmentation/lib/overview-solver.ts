@@ -81,6 +81,8 @@ export const CARD_CHROME_AREA_PX2 = 100000
 const MIN_ABSOLUTE_COLUMN_WIDTH_FRACTION = 0.12
 const MIN_RELATIVE_COLUMN_WIDTH_FACTOR = 0.55
 const EXTRA_COLUMN_PREFERENCE = 0.03
+const MOBILE_PORTRAIT_MAX_ASPECT = 0.7
+const MOBILE_TWO_COLUMN_CHAR_THRESHOLD = 2500
 
 /**
  * Effective area weight for a single segment, used by the DP and the board
@@ -122,6 +124,28 @@ function maxKForAspect(aspectRatio: number): number {
     if (finite < bucket.maxAspect) return bucket.maxK
   }
   return ASPECT_BUCKETS[ASPECT_BUCKETS.length - 1].maxK
+}
+
+function maxCandidateKForInput({
+  aspectRatio,
+  segments,
+}: {
+  aspectRatio: number
+  segments: ReadonlyArray<SolverSegmentInput>
+}): number {
+  const finiteAspect =
+    Number.isFinite(aspectRatio) && aspectRatio > 0 ? aspectRatio : 1.5
+  const totalCharCount = segments.reduce(
+    (sum, segment) => sum + Math.max(0, Math.floor(segment.charCount)),
+    0
+  )
+  const aspectMaxK = maxKForAspect(finiteAspect)
+  const contentMaxK =
+    finiteAspect < MOBILE_PORTRAIT_MAX_ASPECT &&
+    totalCharCount >= MOBILE_TWO_COLUMN_CHAR_THRESHOLD
+      ? Math.max(aspectMaxK, 2)
+      : aspectMaxK
+  return Math.min(contentMaxK, segments.length)
 }
 
 type DpResult = {
@@ -322,7 +346,7 @@ export function planOverviewLayout(input: SolverInput): SolverOutput {
     throw new Error("planOverviewLayout: segments must be non-empty")
   }
 
-  const maxCandidateK = Math.min(maxKForAspect(aspectRatio), n)
+  const maxCandidateK = maxCandidateKForInput({ aspectRatio, segments })
 
   const areaMultiplier =
     Number.isFinite(input.areaMultiplier) && (input.areaMultiplier ?? 1) > 0
