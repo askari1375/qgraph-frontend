@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  CARD_CHROME_AREA_PX2,
+  computeSegmentAreaWeight,
   planOverviewLayout,
-  TEXT_AREA_PER_CHAR_PX2,
   type SolverSegmentInput,
 } from "../overview-solver"
 
@@ -144,9 +143,7 @@ describe("planOverviewLayout — block geometry", () => {
       aspectRatio: 1.7,
     })
 
-    expect(out.columns[0].weight).toBe(
-      10 * TEXT_AREA_PER_CHAR_PX2 + CARD_CHROME_AREA_PX2
-    )
+    expect(out.columns[0].weight).toBe(computeSegmentAreaWeight(10))
   })
 
   it("applies areaMultiplier to board hints without changing fractions", () => {
@@ -194,10 +191,8 @@ describe("planOverviewLayout — boardWidthHint / boardHeightHint", () => {
       segments: segs(...Array(10).fill(40)),
       aspectRatio: 1.7,
     })
-    const smallEffective =
-      10 * (10 * TEXT_AREA_PER_CHAR_PX2 + CARD_CHROME_AREA_PX2)
-    const bigEffective =
-      10 * (40 * TEXT_AREA_PER_CHAR_PX2 + CARD_CHROME_AREA_PX2)
+    const smallEffective = 10 * computeSegmentAreaWeight(10)
+    const bigEffective = 10 * computeSegmentAreaWeight(40)
     const expected = Math.sqrt(bigEffective / smallEffective)
     const ratio = big.boardWidthHint / small.boardWidthHint
     expect(ratio).toBeGreaterThan(expected * 0.95)

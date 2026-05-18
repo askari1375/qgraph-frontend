@@ -74,7 +74,38 @@ export const TEXT_AREA_PER_CHAR_PX2 = 330
 // Fixed card chrome estimate (padding, border, minimum breathing room). This is
 // deliberately separate from text area so many short cards are not treated as
 // cheaper than one long card with the same total character count.
-export const CARD_CHROME_AREA_PX2 = 5200
+export const CARD_CHROME_AREA_PX2 = 100000
+
+/**
+ * Effective area weight for a single segment, used by the DP and the board
+ * size hint. The DP only depends on the *relative* weights, so any monotone
+ * non-decreasing function of `charCount` is valid.
+ *
+ * Default model (single linear piece + fixed chrome):
+ *
+ *   weight = chars * TEXT_AREA_PER_CHAR_PX2 + CARD_CHROME_AREA_PX2
+ *
+ * Why the fixed chrome term: short segments still need a minimum amount of
+ * board area to render readably, otherwise the global typography scale ends
+ * up being capped by one tiny card. A larger chrome ⇒ more uniform card
+ * areas (less proportional to text length); a smaller chrome ⇒ areas more
+ * proportional to text length but tiny cards risk constraining the font fit.
+ *
+ * To switch to a piecewise / saturating model, just edit this function. For
+ * example, more breathing room for tiny segments and a flatter slope for
+ * very long ones:
+ *
+ *     if (chars < 200)  return CARD_CHROME_AREA_PX2 + chars * 500
+ *     if (chars < 1000) return CARD_CHROME_AREA_PX2 + 100000 + (chars - 200) * 330
+ *     return            CARD_CHROME_AREA_PX2 + 100000 + 264000 + (chars - 1000) * 200
+ *
+ * (Make sure the pieces are continuous at the breakpoints so the DP's cost
+ * function stays well-behaved.)
+ */
+export function computeSegmentAreaWeight(charCount: number): number {
+  const chars = Math.max(1, Math.floor(charCount))
+  return chars * TEXT_AREA_PER_CHAR_PX2 + CARD_CHROME_AREA_PX2
+}
 
 function maxKForAspect(aspectRatio: number): number {
   // Treat invalid aspects (NaN, <=0, +Inf interpreted as ultrawide) by falling
@@ -166,11 +197,7 @@ export function planOverviewLayout(input: SolverInput): SolverOutput {
     Number.isFinite(input.areaMultiplier) && (input.areaMultiplier ?? 1) > 0
       ? input.areaMultiplier ?? 1
       : 1
-  const weights = segments.map(
-    (s) =>
-      Math.max(1, Math.floor(s.charCount)) * TEXT_AREA_PER_CHAR_PX2 +
-      CARD_CHROME_AREA_PX2
-  )
+  const weights = segments.map((s) => computeSegmentAreaWeight(s.charCount))
   const totalWeight = weights.reduce((sum, w) => sum + w, 0)
 
   const { cuts } = solveDp(weights, chosenK)
