@@ -47,10 +47,12 @@ Quran paths live in `src/services/quran/paths.ts`:
 1. Parse `[surah]` with `parseSurahNumber()`.
 2. `notFound()` if the value is invalid.
 3. Load surah metadata with `getSurah(number)`.
-4. Show Bismillah unless the surah is Al-Fatihah (`1`) or At-Tawbah (`9`).
-5. Load all ayahs with `getAllSurahAyahs(number)`.
-6. Render Arabic text with `dir="rtl"` and `lang="ar"`.
-7. Render previous/next navigation with `SurahPager`.
+4. Render a small back-to-index link (`indexLinkLabel`) above the header so
+   users can return to `/quran` without going through the brand mark.
+5. Show Bismillah unless the surah is Al-Fatihah (`1`) or At-Tawbah (`9`).
+6. Load all ayahs with `getAllSurahAyahs(number)`.
+7. Render Arabic text with `dir="rtl"` and `lang="ar"`.
+8. Render previous/next navigation with `SurahPager`.
 
 `getAllSurahAyahs()` paginates until the backend returns `next: null`, using
 `page_size` 300 by default and ordering by `number_in_surah`.

@@ -71,6 +71,7 @@ matching `Ayah.number_global`, not surah-local `number_in_surah`.
 
 Reader mode is the default. It renders:
 
+- a small back-to-index link (`indexLinkLabel`) above the header
 - `SurahHeader`
 - Bismillah except for surahs `1` and `9`
 - `SegmentationToolbar`
@@ -85,8 +86,13 @@ Segment cards can show:
 
 Uncovered ranges render as neutral gap blocks.
 
-The fixed `ThemeSpine` appears on desktop and lets users jump to segments/gaps.
-It tracks the active block with `IntersectionObserver`.
+`ThemeSpine` appears on desktop next to the segmented stream and lets users
+jump to segments/gaps. It tracks the active block with `IntersectionObserver`.
+The spine is positioned with `position: sticky` inside a relative wrapper
+around the section, so its top aligns with the first block when the page is
+scrolled to the top, its bottom aligns with the last block when scrolled to
+the bottom, and it stays viewport-centered while scrolling through the
+middle.
 
 ## Overview Mode
 
@@ -105,11 +111,16 @@ summary, title, and translation must preserve the board geometry and current
 pan/zoom position. The solver always uses Arabic `text_ar` character counts for
 layout; summaries, titles, and translations only replace card contents.
 
+Translation cards suffix each ayah with its surah-local number in
+parentheses, using Arabic-Indic digits for RTL translation languages and
+Latin digits otherwise.
+
 Overview layout is planned by `planOverviewLayout()`:
 
 - chooses a column count from viewport aspect buckets
-- computes an effective area weight from Arabic character count plus fixed card
-  chrome
+- computes an effective area weight per segment via `computeSegmentAreaWeight()`
+  (currently linear in Arabic character count plus a fixed card chrome offset;
+  the helper is the single place to swap in a piecewise or saturating model)
 - uses dynamic programming to split consecutive blocks across columns
 - assigns column width and card height fractions from effective weights
 - calculates board width/height hints for fit-to-screen scaling

@@ -208,3 +208,5 @@ See `.ai/reviews/07_implementation_status_after_hardening.md` for closure detail
 - Ask before destructive actions (force-push, branch deletion, dependency downgrades, schema-level changes).
 - If a load-bearing decision isn't obvious from the code, note it in the PR description or the relevant doc under `.ai/` — not as an inline comment.
 - If a rule here conflicts with newer authoritative docs in `.ai/bootstrap`, `.ai/best_practices`, or `docs/`, call it out and follow the newer source.
+- After non-trivial changes that affect documented behavior, routes, public-facing UX, file roles, or invariants, also update the relevant file under `docs/` so the shipped documentation stays accurate.
+- `.ai/` is local-only and gitignored. Never reference `.ai/` files, paths, or contents from shipped materials — `docs/`, source-code comments, READMEs, commit messages, PR descriptions, or any other content that ships with the repo.
