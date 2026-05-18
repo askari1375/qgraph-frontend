@@ -117,11 +117,13 @@ Latin digits otherwise.
 
 Overview layout is planned by `planOverviewLayout()`:
 
-- chooses a column count from viewport aspect buckets
+- treats viewport aspect buckets as a maximum column count, then evaluates
+  candidate column counts to avoid narrow columns
 - computes an effective area weight per segment via `computeSegmentAreaWeight()`
   (currently linear in Arabic character count plus a fixed card chrome offset;
   the helper is the single place to swap in a piecewise or saturating model)
-- uses dynamic programming to split consecutive blocks across columns
+- uses dynamic programming to split consecutive blocks for each candidate
+  column count
 - assigns column width and card height fractions from effective weights
 - calculates board width/height hints for fit-to-screen scaling
 

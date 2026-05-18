@@ -17,8 +17,9 @@
  *   subject to: consecutive grouping, original order preserved, every group
  *               non-empty.
  *
- * Complexity is O(K * n^2). With n <= ~100 segments and K <= 7, this runs in
- * microseconds and can be re-run on every resize without throttling.
+ * Complexity is O(K^2 * n^2) across candidate K values. With n <= ~100
+ * segments and K <= 7, this runs in microseconds and can be re-run on every
+ * resize without throttling.
  */
 
 export type SolverSegmentInput = {
@@ -57,8 +58,9 @@ export type SolverOutput = {
   boardHeightHint: number
 }
 
-// Aspect-ratio buckets mapped to a max column count. K used by the DP is
-// min(maxKForAspect, segments.length).
+// Aspect-ratio buckets mapped to a max column count. The solver treats this as
+// an upper bound, then evaluates candidate K values to avoid very narrow
+// columns.
 const ASPECT_BUCKETS: ReadonlyArray<{ maxAspect: number; maxK: number }> = [
   { maxAspect: 0.7, maxK: 1 },
   { maxAspect: 1.0, maxK: 2 },
@@ -75,6 +77,10 @@ export const TEXT_AREA_PER_CHAR_PX2 = 330
 // deliberately separate from text area so many short cards are not treated as
 // cheaper than one long card with the same total character count.
 export const CARD_CHROME_AREA_PX2 = 100000
+
+const MIN_ABSOLUTE_COLUMN_WIDTH_FRACTION = 0.12
+const MIN_RELATIVE_COLUMN_WIDTH_FACTOR = 0.55
+const EXTRA_COLUMN_PREFERENCE = 0.03
 
 /**
  * Effective area weight for a single segment, used by the DP and the board
@@ -121,6 +127,13 @@ function maxKForAspect(aspectRatio: number): number {
 type DpResult = {
   cuts: number[] // inclusive-start boundaries [0, c1, c2, ..., n]
   cost: number
+}
+
+type LayoutCandidate = {
+  k: number
+  columns: SolverColumn[]
+  score: number
+  valid: boolean
 }
 
 /**
@@ -183,27 +196,19 @@ function solveDp(weights: ReadonlyArray<number>, k: number): DpResult {
   return { cuts, cost: dp[k][n] }
 }
 
-export function planOverviewLayout(input: SolverInput): SolverOutput {
-  const { segments, aspectRatio } = input
-  const n = segments.length
-  if (n === 0) {
-    throw new Error("planOverviewLayout: segments must be non-empty")
-  }
-
-  const maxK = maxKForAspect(aspectRatio)
-  const chosenK = Math.min(maxK, n)
-
-  const areaMultiplier =
-    Number.isFinite(input.areaMultiplier) && (input.areaMultiplier ?? 1) > 0
-      ? input.areaMultiplier ?? 1
-      : 1
-  const weights = segments.map((s) => computeSegmentAreaWeight(s.charCount))
-  const totalWeight = weights.reduce((sum, w) => sum + w, 0)
-
-  const { cuts } = solveDp(weights, chosenK)
-
+function buildColumnsFromCuts({
+  cuts,
+  k,
+  totalWeight,
+  weights,
+}: {
+  cuts: ReadonlyArray<number>
+  k: number
+  totalWeight: number
+  weights: ReadonlyArray<number>
+}): SolverColumn[] {
   const columns: SolverColumn[] = []
-  for (let j = 0; j < chosenK; j++) {
+  for (let j = 0; j < k; j++) {
     const start = cuts[j]
     const end = cuts[j + 1]
     const segmentIndices: number[] = []
@@ -228,6 +233,108 @@ export function planOverviewLayout(input: SolverInput): SolverOutput {
       weight,
     })
   }
+  return columns
+}
+
+function minimumColumnWidthFraction(k: number): number {
+  return Math.max(
+    MIN_ABSOLUTE_COLUMN_WIDTH_FRACTION,
+    MIN_RELATIVE_COLUMN_WIDTH_FACTOR / k
+  )
+}
+
+function normalizedWidthVariance(
+  columns: ReadonlyArray<SolverColumn>,
+  k: number
+): number {
+  const ideal = 1 / k
+  return (
+    columns.reduce((sum, column) => {
+      const normalizedDeviation = (column.widthFraction - ideal) / ideal
+      return sum + normalizedDeviation * normalizedDeviation
+    }, 0) / k
+  )
+}
+
+function makeLayoutCandidate({
+  k,
+  maxCandidateK,
+  totalWeight,
+  weights,
+}: {
+  k: number
+  maxCandidateK: number
+  totalWeight: number
+  weights: ReadonlyArray<number>
+}): LayoutCandidate {
+  const { cuts } = solveDp(weights, k)
+  const columns = buildColumnsFromCuts({ cuts, k, totalWeight, weights })
+  const minWidth = minimumColumnWidthFraction(k)
+  const valid =
+    k === 1 || columns.every((column) => column.widthFraction >= minWidth)
+  const score =
+    normalizedWidthVariance(columns, k) +
+    EXTRA_COLUMN_PREFERENCE * (maxCandidateK - k)
+
+  return {
+    k,
+    columns,
+    score,
+    valid,
+  }
+}
+
+function chooseLayoutCandidate({
+  maxCandidateK,
+  totalWeight,
+  weights,
+}: {
+  maxCandidateK: number
+  totalWeight: number
+  weights: ReadonlyArray<number>
+}): LayoutCandidate {
+  const candidates: LayoutCandidate[] = []
+  for (let k = 1; k <= maxCandidateK; k++) {
+    candidates.push(
+      makeLayoutCandidate({ k, maxCandidateK, totalWeight, weights })
+    )
+  }
+
+  const validMultiColumnCandidates = candidates.filter(
+    (candidate) => candidate.k > 1 && candidate.valid
+  )
+  const pool =
+    validMultiColumnCandidates.length > 0
+      ? validMultiColumnCandidates
+      : candidates.filter((candidate) => candidate.k === 1)
+
+  return pool.reduce((best, candidate) => {
+    if (candidate.score < best.score) return candidate
+    if (candidate.score === best.score && candidate.k > best.k) return candidate
+    return best
+  })
+}
+
+export function planOverviewLayout(input: SolverInput): SolverOutput {
+  const { segments, aspectRatio } = input
+  const n = segments.length
+  if (n === 0) {
+    throw new Error("planOverviewLayout: segments must be non-empty")
+  }
+
+  const maxCandidateK = Math.min(maxKForAspect(aspectRatio), n)
+
+  const areaMultiplier =
+    Number.isFinite(input.areaMultiplier) && (input.areaMultiplier ?? 1) > 0
+      ? input.areaMultiplier ?? 1
+      : 1
+  const weights = segments.map((s) => computeSegmentAreaWeight(s.charCount))
+  const totalWeight = weights.reduce((sum, w) => sum + w, 0)
+  const chosen = chooseLayoutCandidate({
+    maxCandidateK,
+    totalWeight,
+    weights,
+  })
 
   // boardWidthHint targets the viewport aspect under an area model:
   //   total content area ≈ total effective area × areaMultiplier
@@ -244,8 +351,8 @@ export function planOverviewLayout(input: SolverInput): SolverOutput {
   const boardHeightHint = Math.round(totalContentArea / boardWidthHint)
 
   return {
-    columnCount: chosenK,
-    columns,
+    columnCount: chosen.k,
+    columns: chosen.columns,
     boardWidthHint,
     boardHeightHint,
   }

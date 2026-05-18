@@ -12,31 +12,40 @@ function segs(...weights: number[]): SolverSegmentInput[] {
 
 describe("planOverviewLayout — K bucketing", () => {
   it("uses max-K of 1 for very portrait aspects", () => {
-    const out = planOverviewLayout({ segments: segs(10, 10, 10, 10), aspectRatio: 0.5 })
+    const out = planOverviewLayout({
+      segments: segs(10, 10, 10, 10),
+      aspectRatio: 0.5,
+    })
     expect(out.columnCount).toBe(1)
   })
 
   it("uses max-K of 2 for portrait-ish tablet aspects", () => {
-    const out = planOverviewLayout({ segments: segs(10, 10, 10, 10), aspectRatio: 0.85 })
+    const out = planOverviewLayout({
+      segments: segs(10, 10, 10, 10),
+      aspectRatio: 0.85,
+    })
     expect(out.columnCount).toBe(2)
   })
 
-  it("uses max-K of 3 for square-ish landscape aspects", () => {
-    const out = planOverviewLayout({ segments: segs(10, 10, 10, 10), aspectRatio: 1.2 })
+  it("uses max-K of 3 for balanced square-ish landscape aspects", () => {
+    const out = planOverviewLayout({
+      segments: segs(10, 10, 10, 10, 10, 10),
+      aspectRatio: 1.2,
+    })
     expect(out.columnCount).toBe(3)
   })
 
-  it("uses max-K of 5 for laptop-landscape aspects", () => {
+  it("uses max-K of 5 for balanced laptop-landscape aspects", () => {
     const out = planOverviewLayout({
-      segments: segs(10, 10, 10, 10, 10, 10),
+      segments: segs(...Array(10).fill(10)),
       aspectRatio: 1.7,
     })
     expect(out.columnCount).toBe(5)
   })
 
-  it("uses max-K of 7 for ultrawide aspects", () => {
+  it("uses max-K of 7 for balanced ultrawide aspects", () => {
     const out = planOverviewLayout({
-      segments: segs(...Array(20).fill(5)),
+      segments: segs(...Array(14).fill(5)),
       aspectRatio: 2.5,
     })
     expect(out.columnCount).toBe(7)
@@ -48,9 +57,48 @@ describe("planOverviewLayout — K bucketing", () => {
   })
 
   it("falls back to a square-ish bucket for non-finite aspect ratios", () => {
-    const out = planOverviewLayout({ segments: segs(10, 10, 10), aspectRatio: NaN })
-    // The square-ish bucket (1.5) maps to maxK=3, so chosenK=min(3,3)=3.
+    const out = planOverviewLayout({
+      segments: segs(10, 10, 10),
+      aspectRatio: NaN,
+    })
+    // The square-ish bucket (1.5) maps to maxK=3, and this balanced input
+    // keeps all three candidate columns healthy.
     expect(out.columnCount).toBe(3)
+  })
+
+  it("can choose fewer columns than the aspect bucket to avoid narrow strips", () => {
+    const out = planOverviewLayout({
+      segments: segs(3000, 3000, 1),
+      aspectRatio: 1.7,
+    })
+
+    expect(out.columnCount).toBe(2)
+    expect(out.columns.map((c) => Array.from(c.segmentIndices))).toEqual([
+      [0],
+      [1, 2],
+    ])
+    expect(Math.min(...out.columns.map((c) => c.widthFraction))).toBeGreaterThan(
+      0.12
+    )
+  })
+
+  it("does not let the one-column fallback beat a valid multi-column layout", () => {
+    const out = planOverviewLayout({
+      segments: segs(10, 10, 10, 10),
+      aspectRatio: 0.85,
+    })
+
+    expect(out.columnCount).toBe(2)
+  })
+
+  it("falls back to one column when every multi-column candidate is too narrow", () => {
+    const out = planOverviewLayout({
+      segments: segs(1_000_000, 1, 1),
+      aspectRatio: 1.7,
+    })
+
+    expect(out.columnCount).toBe(1)
+    expect(out.columns[0].widthFraction).toBeCloseTo(1, 6)
   })
 })
 
