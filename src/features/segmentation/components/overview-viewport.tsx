@@ -4,6 +4,7 @@ import { MaximizeIcon, MinusIcon, PlusIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -152,10 +153,12 @@ export function OverviewViewport({
   blocks,
   contents,
   contentFitKey = "text",
+  contentReady = true,
 }: {
   blocks: SegmentBlock[]
   contents?: readonly OverviewBlockContent[]
   contentFitKey?: string
+  contentReady?: boolean
 }) {
   const t = useTranslations("segmentation.overview")
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -254,10 +257,10 @@ export function OverviewViewport({
   const typographyFit = geometrySettled
     ? typographyFits[typographyCacheKey]
     : undefined
-  const displayContentScale = geometrySettled
+  const displayContentScale = geometrySettled && contentReady
     ? (typographyFit?.scale ?? fitState.contentScale)
     : fitState.contentScale
-  const displayLowDetailKeys = geometrySettled
+  const displayLowDetailKeys = geometrySettled && contentReady
     ? (typographyFit?.lowDetailKeys ?? [])
     : fitState.lowDetailKeys
   const displayContents = useMemo(
@@ -320,12 +323,21 @@ export function OverviewViewport({
     contentFitKey,
   ])
 
-  useEffect(() => {
-    if (!layout || !contentRef.current || !geometrySettled) return
+  useLayoutEffect(() => {
+    if (!layout || !contentRef.current || !geometrySettled || !contentReady) {
+      return
+    }
     if (typographyFits[typographyCacheKey]) return
     const root = contentRef.current
     let cancelled = false
-    let raf = 0
+
+    const restoreScale = (previous: string) => {
+      if (previous.trim().length > 0) {
+        root.style.setProperty("--overview-content-scale", previous)
+      } else {
+        root.style.removeProperty("--overview-content-scale")
+      }
+    }
 
     const measureAtScale = (scale: number) => {
       root.style.setProperty("--overview-content-scale", String(scale))
@@ -333,22 +345,20 @@ export function OverviewViewport({
     }
 
     const measure = () => {
-      raf = requestAnimationFrame(() => {
-        if (cancelled) return
-        const previous = root.style.getPropertyValue("--overview-content-scale")
-        const next = fitOverviewTypography({
-          measure: measureAtScale,
-          ...typographyBounds,
-        })
-        root.style.setProperty("--overview-content-scale", previous)
-        setTypographyFits((current) => {
-          if (current[typographyCacheKey]) return current
-          return { ...current, [typographyCacheKey]: next }
-        })
+      if (cancelled) return
+      const previous = root.style.getPropertyValue("--overview-content-scale")
+      const next = fitOverviewTypography({
+        measure: measureAtScale,
+        ...typographyBounds,
+      })
+      restoreScale(previous)
+      setTypographyFits((current) => {
+        if (current[typographyCacheKey]) return current
+        return { ...current, [typographyCacheKey]: next }
       })
     }
 
-    if (document.fonts?.ready) {
+    if (document.fonts && document.fonts.status !== "loaded") {
       document.fonts.ready.then(measure)
     } else {
       measure()
@@ -356,7 +366,6 @@ export function OverviewViewport({
 
     return () => {
       cancelled = true
-      cancelAnimationFrame(raf)
     }
   }, [
     layout,
@@ -367,7 +376,9 @@ export function OverviewViewport({
     typographyCacheKey,
     typographyBounds,
     contentFitKey,
+    contentReady,
     displayContents,
+    fitState.contentScale,
   ])
 
   const cssVars: CSSProperties = {
@@ -394,6 +405,7 @@ export function OverviewViewport({
       data-fit-padding={OVERVIEW_FIT_PADDING_PX}
       data-area-multiplier={fitState.areaMultiplier.toFixed(3)}
       data-content-fit-key={contentFitKey}
+      data-content-ready={contentReady ? "" : undefined}
       data-geometry-settled={geometrySettled ? "" : undefined}
       data-content-scale={displayContentScale.toFixed(3)}
       style={cssVars}

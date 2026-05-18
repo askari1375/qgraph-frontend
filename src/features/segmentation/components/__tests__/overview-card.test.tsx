@@ -128,6 +128,19 @@ describe("OverviewCard", () => {
     expect(card.className).not.toContain("mb-3")
   })
 
+  it("applies overview font scaling through the content scale variable", () => {
+    renderWithProviders(
+      <OverviewCard
+        content={makeArabicOverviewContent([ayah(1)])}
+        color={null}
+        ariaLabel="Ayah 1"
+      />
+    )
+
+    const text = document.querySelector("[data-overview-card] p") as HTMLElement
+    expect(text.style.fontSize).toContain("--overview-content-scale")
+  })
+
   it("shows a low-detail range label when requested", () => {
     renderWithProviders(
       <OverviewCard

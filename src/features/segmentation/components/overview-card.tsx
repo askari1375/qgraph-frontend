@@ -30,6 +30,10 @@ export function OverviewCard({
   const palette = hexToSegmentColors(color)
   const tinted = palette !== null
   const showRangeOnly = lowDetail && content.kind === "ayahs"
+  const contentFontSize =
+    content.kind === "ayahs"
+      ? "calc(clamp(0.95rem, 0.9rem + 0.14vw, 1rem) * var(--overview-content-scale))"
+      : "calc(clamp(0.82rem, 0.74rem + 0.22vw, 0.9rem) * var(--overview-content-scale))"
 
   const style = {
     ...(heightPx !== undefined ? { height: `${heightPx}px` } : {}),
@@ -67,16 +71,15 @@ export function OverviewCard({
         <p
           dir={showRangeOnly ? "auto" : content.dir}
           lang={showRangeOnly ? undefined : content.lang}
+          style={{ fontSize: contentFontSize }}
           className={cn(
-            "w-full text-foreground",
+            "w-full text-foreground break-words",
             content.kind === "ayahs"
               ? [
                   "font-[family-name:var(--font-arabic)] leading-[2.05] md:leading-[2.1]",
-                  "text-[calc(0.95rem*var(--overview-content-scale))] md:text-[calc(1rem*var(--overview-content-scale))]",
                 ]
               : [
                   "whitespace-pre-line leading-relaxed",
-                  "text-[calc(0.82rem*var(--overview-content-scale))] md:text-[calc(0.9rem*var(--overview-content-scale))]",
                 ],
             lowDetail ? "text-foreground/80" : "",
             showRangeOnly ? "text-center" : ""

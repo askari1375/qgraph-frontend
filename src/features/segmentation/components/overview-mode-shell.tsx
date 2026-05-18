@@ -147,12 +147,11 @@ export function OverviewModeShell({
 
   const contentFitKey =
     contentMode === "translation"
-      ? [
-          "translation",
-          selectedSource?.id ?? "none",
-          translationQuery.dataUpdatedAt || "loading",
-        ].join(":")
+      ? ["translation", selectedSource?.id ?? "none"].join(":")
       : contentMode
+  const contentReady =
+    contentMode !== "translation" ||
+    (selectedSource !== null && translationQuery.isSuccess)
 
   return (
     <>
@@ -175,6 +174,7 @@ export function OverviewModeShell({
         blocks={blocks}
         contents={contents}
         contentFitKey={contentFitKey}
+        contentReady={contentReady}
       />
     </>
   )

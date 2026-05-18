@@ -11,15 +11,18 @@ vi.mock("../overview-viewport", () => ({
     blocks,
     contents,
     contentFitKey,
+    contentReady,
   }: {
     blocks: SegmentBlock[]
     contents: Array<{ kind: string; text?: string; ayahs?: Ayah[] }>
     contentFitKey: string
+    contentReady?: boolean
   }) => (
     <div
       data-testid="overview-viewport"
       data-block-count={blocks.length}
       data-content-fit-key={contentFitKey}
+      data-content-ready={contentReady ? "true" : "false"}
     >
       {contents.map((content, i) => (
         <div key={i}>
@@ -114,10 +117,23 @@ describe("OverviewModeShell", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /translation/i }))
 
+    expect(screen.getByTestId("overview-viewport")).toHaveAttribute(
+      "data-content-ready",
+      "false"
+    )
+
     await waitFor(() => {
       expect(screen.getByTestId("overview-viewport").textContent).toContain(
         "Translation 1"
       )
     })
+    expect(screen.getByTestId("overview-viewport")).toHaveAttribute(
+      "data-content-fit-key",
+      "translation:10"
+    )
+    expect(screen.getByTestId("overview-viewport")).toHaveAttribute(
+      "data-content-ready",
+      "true"
+    )
   })
 })
