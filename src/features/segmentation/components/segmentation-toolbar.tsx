@@ -21,6 +21,9 @@ export function SegmentationToolbar({
   isEditing,
   onEnterEdit,
   onDiscard,
+  onSave,
+  isSaving,
+  canSave,
   children,
 }: {
   versions: SegmentationVersion[]
@@ -32,6 +35,9 @@ export function SegmentationToolbar({
   isEditing?: boolean
   onEnterEdit?: () => void
   onDiscard?: () => void
+  onSave?: () => void
+  isSaving?: boolean
+  canSave?: boolean
   children?: ReactNode
 }) {
   const t = useTranslations("segmentation.toolbar")
@@ -44,14 +50,28 @@ export function SegmentationToolbar({
         <SegmentationModeToggle current={view} />
         {source ? <SourceBadge source={source} /> : null}
         {isEditing ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onDiscard}
-            className="text-xs"
-          >
-            {t("discardEdits")}
-          </Button>
+          <>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onDiscard}
+              disabled={isSaving}
+              className="text-xs"
+            >
+              {t("discardEdits")}
+            </Button>
+            {onSave ? (
+              <Button
+                variant="default"
+                size="sm"
+                onClick={onSave}
+                disabled={!canSave || isSaving}
+                className="text-xs"
+              >
+                {t("saveDraft")}
+              </Button>
+            ) : null}
+          </>
         ) : showCustomizeCta ? (
           onEnterEdit ? (
             <Button

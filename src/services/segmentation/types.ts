@@ -58,6 +58,20 @@ export type CurrentSegmentationVersion = {
   version: SegmentationVersion
 }
 
+export type SavePersonalSnapshotSegment = {
+  start_ayah_number: number
+  end_ayah_number: number
+  title?: string
+  summary?: string
+  tags?: string[]
+}
+
+export type SavePersonalSnapshotPayload = {
+  base_version_public_id: string
+  title?: string
+  segments: SavePersonalSnapshotSegment[]
+}
+
 export type Paginated<T> = {
   count: number
   next: string | null

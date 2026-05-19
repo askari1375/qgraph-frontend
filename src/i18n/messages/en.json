@@ -150,7 +150,11 @@
       "customizeCta": "Customize this version",
       "customizeComingSoon": "Coming soon",
       "discardEdits": "Discard",
-      "editingStatus": "Editing locally · changes are not saved"
+      "editingStatus": "Editing locally · changes are not saved",
+      "saveDraft": "Save draft",
+      "savedDraftToast": "Saved as a new draft.",
+      "saveFailedToast": "Couldn't save the draft. Try again.",
+      "draftTitleAutoPrefix": "Draft"
     },
     "editor": {
       "splitHere": "Split after this ayah",

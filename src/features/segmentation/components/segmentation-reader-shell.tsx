@@ -1,11 +1,19 @@
 "use client"
 
+import { useRouter } from "next/navigation"
+import { useLocale, useTranslations } from "next-intl"
 import { useMemo, type ReactNode } from "react"
+import toast from "react-hot-toast"
 
 import type { Ayah } from "@/services/quran"
-import type { SegmentationVersion } from "@/services/segmentation"
+import type {
+  SavePersonalSnapshotPayload,
+  SegmentationVersion,
+} from "@/services/segmentation"
 
 import { useEditorSession } from "../hooks/use-editor-session"
+import { useSavePersonalSnapshot } from "../hooks/use-save-personal-snapshot"
+import { autoDraftTitle } from "../lib/auto-draft-title"
 import type { SegmentBlock } from "../lib/group-segments"
 import { VIEW_READER } from "../lib/view-param"
 
@@ -29,6 +37,10 @@ export function SegmentationReaderShell({
   isAuthenticated: boolean
   readBody: ReactNode
 }) {
+  const router = useRouter()
+  const locale = useLocale()
+  const t = useTranslations("segmentation.toolbar")
+
   const ayahsBySurahNumber = useMemo(() => {
     const map = new Map<number, Ayah>()
     for (const block of blocks) {
@@ -51,9 +63,39 @@ export function SegmentationReaderShell({
   }, [surahAyahCount, ayahsBySurahNumber])
 
   const session = useEditorSession({ blocks, ayahCount })
+  const saveMutation = useSavePersonalSnapshot()
 
   const canCustomize =
     isAuthenticated && currentVersion.status !== "archived"
+
+  const handleSave = () => {
+    if (!session.isDirty || saveMutation.isPending) return
+    const payload: SavePersonalSnapshotPayload = {
+      base_version_public_id: currentVersion.public_id,
+      title: autoDraftTitle({
+        prefix: t("draftTitleAutoPrefix"),
+        now: new Date(),
+        locale,
+      }),
+      segments: session.editorSegments.map((seg) => ({
+        start_ayah_number: seg.startAyahNumber,
+        end_ayah_number: seg.endAyahNumber,
+        title: seg.title || undefined,
+        summary: seg.summary || undefined,
+        tags: [],
+      })),
+    }
+    saveMutation.mutate(payload, {
+      onSuccess: () => {
+        toast.success(t("savedDraftToast"))
+        session.discard()
+        router.refresh()
+      },
+      onError: () => {
+        toast.error(t("saveFailedToast"))
+      },
+    })
+  }
 
   return (
     <>
@@ -67,6 +109,9 @@ export function SegmentationReaderShell({
         isEditing={session.isEditing}
         onEnterEdit={session.enter}
         onDiscard={session.discard}
+        onSave={handleSave}
+        isSaving={saveMutation.isPending}
+        canSave={session.isDirty}
       />
       {session.isEditing ? (
         <SegmentationEditor
