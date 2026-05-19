@@ -23,6 +23,15 @@ export async function getMyWorkspace(): Promise<Workspace> {
   return res.data
 }
 
+export async function activateSegmentationVersion(
+  publicId: string
+): Promise<SegmentationVersion> {
+  const res = await apiClient.post<SegmentationVersion>(
+    SEGMENTATION_PATHS.activateVersion(publicId)
+  )
+  return res.data
+}
+
 export async function listMyVersionsForSurah(
   surahNumber: number
 ): Promise<SegmentationVersion[]> {

@@ -17,4 +17,6 @@ export const SEGMENTATION_PATHS = {
   myWorkspace: "/api/v1/segmentation/me/workspace/",
   ownerWorkspaceVersions: (slug: string) =>
     `/api/v1/segmentation/workspaces/${slug}/segmentation-versions/`,
+  activateVersion: (publicId: string) =>
+    `/api/v1/segmentation/segmentation-versions/${publicId}/activate/`,
 } as const

@@ -12,8 +12,9 @@ import type {
   SegmentationVersion,
 } from "@/services/segmentation"
 
+import { useActivateSegmentationVersion } from "../hooks/use-activate-segmentation-version"
 import { useEditorSession } from "../hooks/use-editor-session"
-import { MY_VERSIONS_QUERY_KEY } from "../hooks/use-my-versions"
+import { MY_VERSIONS_QUERY_KEY, useMyVersions } from "../hooks/use-my-versions"
 import { useSavePersonalSnapshot } from "../hooks/use-save-personal-snapshot"
 import { autoDraftTitle } from "../lib/auto-draft-title"
 import type { SegmentBlock } from "../lib/group-segments"
@@ -69,9 +70,37 @@ export function SegmentationReaderShell({
 
   const session = useEditorSession({ blocks, ayahCount })
   const saveMutation = useSavePersonalSnapshot()
+  const activateMutation = useActivateSegmentationVersion()
+
+  const myVersionsQuery = useMyVersions({
+    surahNumber: currentVersion.surah_number,
+    enabled: isAuthenticated,
+  })
+  const isOwnedCurrent =
+    myVersionsQuery.data?.some(
+      (v) => v.public_id === currentVersion.public_id
+    ) ?? false
+  const showUseThisVersion =
+    !session.isEditing &&
+    isOwnedCurrent &&
+    currentVersion.status !== "active"
 
   const canCustomize =
     isAuthenticated && currentVersion.status !== "archived"
+
+  const handleActivate = () => {
+    if (activateMutation.isPending) return
+    activateMutation.mutate(currentVersion.public_id, {
+      onSuccess: () => {
+        toast.success(t("activatedToast"))
+        queryClient.invalidateQueries({ queryKey: MY_VERSIONS_QUERY_KEY })
+        router.refresh()
+      },
+      onError: () => {
+        toast.error(t("activateFailedToast"))
+      },
+    })
+  }
 
   const handleSave = () => {
     if (!session.isDirty || saveMutation.isPending) return
@@ -119,6 +148,9 @@ export function SegmentationReaderShell({
         onSave={handleSave}
         isSaving={saveMutation.isPending}
         canSave={session.isDirty}
+        showActivate={showUseThisVersion}
+        onActivate={handleActivate}
+        isActivating={activateMutation.isPending}
       >
         {isAuthenticated && !session.isEditing ? (
           <MyVersionsMenu

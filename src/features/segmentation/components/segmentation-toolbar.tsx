@@ -24,6 +24,9 @@ export function SegmentationToolbar({
   onSave,
   isSaving,
   canSave,
+  showActivate,
+  onActivate,
+  isActivating,
   children,
 }: {
   versions: SegmentationVersion[]
@@ -38,6 +41,9 @@ export function SegmentationToolbar({
   onSave?: () => void
   isSaving?: boolean
   canSave?: boolean
+  showActivate?: boolean
+  onActivate?: () => void
+  isActivating?: boolean
   children?: ReactNode
 }) {
   const t = useTranslations("segmentation.toolbar")
@@ -72,29 +78,44 @@ export function SegmentationToolbar({
               </Button>
             ) : null}
           </>
-        ) : showCustomizeCta ? (
-          onEnterEdit ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onEnterEdit}
-              className="text-xs"
-            >
-              {t("customizeCta")}
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled
-              aria-disabled
-              title={t("customizeComingSoon")}
-              className="text-xs"
-            >
-              {t("customizeCta")}
-            </Button>
-          )
-        ) : null}
+        ) : (
+          <>
+            {showActivate && onActivate ? (
+              <Button
+                variant="default"
+                size="sm"
+                onClick={onActivate}
+                disabled={isActivating}
+                className="text-xs"
+              >
+                {t("useThisVersion")}
+              </Button>
+            ) : null}
+            {showCustomizeCta ? (
+              onEnterEdit ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onEnterEdit}
+                  className="text-xs"
+                >
+                  {t("customizeCta")}
+                </Button>
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled
+                  aria-disabled
+                  title={t("customizeComingSoon")}
+                  className="text-xs"
+                >
+                  {t("customizeCta")}
+                </Button>
+              )
+            ) : null}
+          </>
+        )}
         {children}
       </div>
       <div className="ms-auto flex items-center">

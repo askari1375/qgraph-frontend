@@ -161,7 +161,10 @@
       "myVersionsShowOlder": "نمایش قدیمی‌ترها",
       "myVersionsLoading": "در حال بارگذاری…",
       "activeMarkerLabel": "فعال",
-      "draftMarkerLabel": "پیش‌نویس"
+      "draftMarkerLabel": "پیش‌نویس",
+      "useThisVersion": "استفاده از این نسخه",
+      "activatedToast": "این نسخه اکنون فعال است. نسخه قبلی به پیش‌نویس‌ها منتقل شد.",
+      "activateFailedToast": "تغییر نسخه فعال ممکن نشد. دوباره تلاش کنید."
     },
     "editor": {
       "splitHere": "تقسیم پس از این آیه",

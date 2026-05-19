@@ -161,7 +161,10 @@
       "myVersionsShowOlder": "Show older",
       "myVersionsLoading": "Loading…",
       "activeMarkerLabel": "Active",
-      "draftMarkerLabel": "Draft"
+      "draftMarkerLabel": "Draft",
+      "useThisVersion": "Use this version",
+      "activatedToast": "This is now your active version. The previous one moved to drafts.",
+      "activateFailedToast": "Couldn't switch active version. Try again."
     },
     "editor": {
       "splitHere": "Split after this ayah",
