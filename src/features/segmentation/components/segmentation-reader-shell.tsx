@@ -1,6 +1,6 @@
 "use client"
 
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { useMemo, type ReactNode } from "react"
 import toast from "react-hot-toast"
@@ -38,6 +38,7 @@ export function SegmentationReaderShell({
   readBody: ReactNode
 }) {
   const router = useRouter()
+  const pathname = usePathname()
   const locale = useLocale()
   const t = useTranslations("segmentation.toolbar")
 
@@ -86,9 +87,10 @@ export function SegmentationReaderShell({
       })),
     }
     saveMutation.mutate(payload, {
-      onSuccess: () => {
+      onSuccess: (saved) => {
         toast.success(t("savedDraftToast"))
         session.discard()
+        router.replace(`${pathname}?v=${saved.public_id}`)
         router.refresh()
       },
       onError: () => {

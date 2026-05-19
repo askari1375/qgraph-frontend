@@ -20,7 +20,10 @@ import { OverviewModeShell } from "@/features/segmentation/components/overview-m
 import { SegmentationReaderShell } from "@/features/segmentation/components/segmentation-reader-shell"
 import { SegmentationToolbar } from "@/features/segmentation/components/segmentation-toolbar"
 import { SegmentedAyahStream } from "@/features/segmentation/components/segmented-ayah-stream"
-import { loadSegmentation } from "@/features/segmentation/lib/load-segmentation"
+import {
+  loadOwnedSegmentation,
+  loadSegmentation,
+} from "@/features/segmentation/lib/load-segmentation"
 import {
   parseView,
   VIEW_OVERVIEW,
@@ -32,7 +35,10 @@ import {
   listSegmentationVersions,
   type SegmentationVersion,
 } from "@/services/segmentation"
-import { getCurrentSegmentationVersion } from "@/services/segmentation/me.server"
+import {
+  getCurrentSegmentationVersion,
+  getOwnedSegmentationVersion,
+} from "@/services/segmentation/me.server"
 
 type Params = Promise<{ surah: string }>
 type Search = Promise<{ v?: string; view?: string }>
@@ -115,21 +121,32 @@ export default async function SegmentationReaderPage({
   const showBismillah =
     data.number !== SURAH_FATIHA_NUMBER && data.number !== SURAH_TAWBAH_NUMBER
 
-  let versions: SegmentationVersion[]
-  let currentVersion: SegmentationVersion | null
+  let versions: SegmentationVersion[] = []
+  let currentVersion: SegmentationVersion | null = null
   let source: "personal" | "featured" | undefined
   let showCustomizeCta = false
 
   if (user) {
-    const result = await getCurrentSegmentationVersion(number)
-    if (result) {
-      currentVersion = result.version
-      versions = [currentVersion]
-      source = result.source
-      showCustomizeCta = currentVersion.status !== "archived"
-    } else {
-      currentVersion = null
-      versions = []
+    if (v) {
+      const owned = await getOwnedSegmentationVersion(v)
+      if (owned && owned.surah_number === number) {
+        currentVersion = owned
+        versions = [owned]
+        source = "personal"
+        showCustomizeCta = owned.status !== "archived"
+      }
+    }
+    if (!currentVersion) {
+      const result = await getCurrentSegmentationVersion(number)
+      if (result) {
+        currentVersion = result.version
+        versions = [currentVersion]
+        source = result.source
+        showCustomizeCta = currentVersion.status !== "archived"
+      } else {
+        currentVersion = null
+        versions = []
+      }
     }
   } else {
     versions = await loadVersions(number)
@@ -170,15 +187,16 @@ export default async function SegmentationReaderPage({
                   currentVersionPublicId={currentVersion.public_id}
                   source={source}
                   showCustomizeCta={showCustomizeCta}
+                  isOwned={source === "personal"}
                 />
               ) : user ? (
                 <AuthenticatedReaderShell
                   surahNumber={data.number}
                   surahAyahCount={data.ayah_count ?? null}
-                  versionPublicId={currentVersion.public_id}
                   versions={versions}
                   currentVersion={currentVersion}
                   source={source}
+                  isOwned={source === "personal"}
                 />
               ) : (
                 <>
@@ -227,19 +245,23 @@ async function ReaderModeContent({
 async function AuthenticatedReaderShell({
   surahNumber,
   surahAyahCount,
-  versionPublicId,
   versions,
   currentVersion,
   source,
+  isOwned,
 }: {
   surahNumber: number
   surahAyahCount: number | null
-  versionPublicId: string
   versions: SegmentationVersion[]
   currentVersion: SegmentationVersion
   source?: "personal" | "featured"
+  isOwned: boolean
 }) {
-  const { blocks } = await loadSegmentation(surahNumber, versionPublicId)
+  const result = isOwned
+    ? await loadOwnedSegmentation(surahNumber, currentVersion.public_id)
+    : { blocks: (await loadSegmentation(surahNumber, currentVersion.public_id)).blocks }
+  if (!result) return <SegmentationEmptyState />
+  const { blocks } = result
   return (
     <SegmentationReaderShell
       blocks={blocks}
@@ -260,6 +282,7 @@ async function OverviewModeContent({
   currentVersionPublicId,
   source,
   showCustomizeCta,
+  isOwned,
 }: {
   surahNumber: number
   versionPublicId: string
@@ -267,8 +290,13 @@ async function OverviewModeContent({
   currentVersionPublicId: string
   source?: "personal" | "featured"
   showCustomizeCta?: boolean
+  isOwned: boolean
 }) {
-  const { blocks } = await loadSegmentation(surahNumber, versionPublicId)
+  const result = isOwned
+    ? await loadOwnedSegmentation(surahNumber, versionPublicId)
+    : { blocks: (await loadSegmentation(surahNumber, versionPublicId)).blocks }
+  if (!result) return <SegmentationEmptyState />
+  const { blocks } = result
   return (
     <OverviewModeShell
       blocks={blocks}
