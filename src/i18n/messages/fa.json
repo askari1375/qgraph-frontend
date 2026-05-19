@@ -154,7 +154,14 @@
       "saveDraft": "ذخیره پیش‌نویس",
       "savedDraftToast": "به‌عنوان یک پیش‌نویس جدید ذخیره شد.",
       "saveFailedToast": "ذخیره پیش‌نویس ممکن نشد. دوباره تلاش کنید.",
-      "draftTitleAutoPrefix": "پیش‌نویس"
+      "draftTitleAutoPrefix": "پیش‌نویس",
+      "myVersionsTrigger": "نسخه‌های من",
+      "myVersionsCount": "{count, plural, one {۱ نسخه} other {# نسخه}}",
+      "myVersionsEmpty": "هنوز پیش‌نویسی ذخیره نکرده‌اید.",
+      "myVersionsShowOlder": "نمایش قدیمی‌ترها",
+      "myVersionsLoading": "در حال بارگذاری…",
+      "activeMarkerLabel": "فعال",
+      "draftMarkerLabel": "پیش‌نویس"
     },
     "editor": {
       "splitHere": "تقسیم پس از این آیه",

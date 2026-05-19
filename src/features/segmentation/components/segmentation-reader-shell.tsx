@@ -1,5 +1,6 @@
 "use client"
 
+import { useQueryClient } from "@tanstack/react-query"
 import { usePathname, useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { useMemo, type ReactNode } from "react"
@@ -12,11 +13,13 @@ import type {
 } from "@/services/segmentation"
 
 import { useEditorSession } from "../hooks/use-editor-session"
+import { MY_VERSIONS_QUERY_KEY } from "../hooks/use-my-versions"
 import { useSavePersonalSnapshot } from "../hooks/use-save-personal-snapshot"
 import { autoDraftTitle } from "../lib/auto-draft-title"
 import type { SegmentBlock } from "../lib/group-segments"
 import { VIEW_READER } from "../lib/view-param"
 
+import { MyVersionsMenu } from "./my-versions-menu"
 import { SegmentationEditor } from "./segmentation-editor"
 import { SegmentationToolbar } from "./segmentation-toolbar"
 
@@ -41,6 +44,7 @@ export function SegmentationReaderShell({
   const pathname = usePathname()
   const locale = useLocale()
   const t = useTranslations("segmentation.toolbar")
+  const queryClient = useQueryClient()
 
   const ayahsBySurahNumber = useMemo(() => {
     const map = new Map<number, Ayah>()
@@ -90,6 +94,7 @@ export function SegmentationReaderShell({
       onSuccess: (saved) => {
         toast.success(t("savedDraftToast"))
         session.discard()
+        queryClient.invalidateQueries({ queryKey: MY_VERSIONS_QUERY_KEY })
         router.replace(`${pathname}?v=${saved.public_id}`)
         router.refresh()
       },
@@ -114,7 +119,14 @@ export function SegmentationReaderShell({
         onSave={handleSave}
         isSaving={saveMutation.isPending}
         canSave={session.isDirty}
-      />
+      >
+        {isAuthenticated && !session.isEditing ? (
+          <MyVersionsMenu
+            surahNumber={currentVersion.surah_number}
+            currentVersionPublicId={currentVersion.public_id}
+          />
+        ) : null}
+      </SegmentationToolbar>
       {session.isEditing ? (
         <SegmentationEditor
           editorSegments={session.editorSegments}

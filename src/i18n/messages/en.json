@@ -154,7 +154,14 @@
       "saveDraft": "Save draft",
       "savedDraftToast": "Saved as a new draft.",
       "saveFailedToast": "Couldn't save the draft. Try again.",
-      "draftTitleAutoPrefix": "Draft"
+      "draftTitleAutoPrefix": "Draft",
+      "myVersionsTrigger": "My versions",
+      "myVersionsCount": "{count, plural, one {1 version} other {# versions}}",
+      "myVersionsEmpty": "You haven't saved any drafts yet.",
+      "myVersionsShowOlder": "Show older",
+      "myVersionsLoading": "Loading…",
+      "activeMarkerLabel": "Active",
+      "draftMarkerLabel": "Draft"
     },
     "editor": {
       "splitHere": "Split after this ayah",

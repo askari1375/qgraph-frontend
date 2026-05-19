@@ -2,8 +2,10 @@ import { apiClient } from "@/lib/api"
 
 import { SEGMENTATION_PATHS } from "./paths"
 import type {
+  Paginated,
   SavePersonalSnapshotPayload,
   SegmentationVersion,
+  Workspace,
 } from "./types"
 
 export async function savePersonalSnapshot(
@@ -14,4 +16,26 @@ export async function savePersonalSnapshot(
     payload
   )
   return res.data
+}
+
+export async function getMyWorkspace(): Promise<Workspace> {
+  const res = await apiClient.get<Workspace>(SEGMENTATION_PATHS.myWorkspace)
+  return res.data
+}
+
+export async function listMyVersionsForSurah(
+  surahNumber: number
+): Promise<SegmentationVersion[]> {
+  const workspace = await getMyWorkspace()
+  const res = await apiClient.get<Paginated<SegmentationVersion>>(
+    SEGMENTATION_PATHS.ownerWorkspaceVersions(workspace.slug),
+    {
+      params: {
+        surah_number: surahNumber,
+        page_size: 200,
+        ordering: "-updated_at",
+      },
+    }
+  )
+  return res.data.results
 }
