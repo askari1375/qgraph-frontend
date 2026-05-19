@@ -18,6 +18,9 @@ export function SegmentationToolbar({
   align,
   source,
   showCustomizeCta,
+  isEditing,
+  onEnterEdit,
+  onDiscard,
   children,
 }: {
   versions: SegmentationVersion[]
@@ -26,6 +29,9 @@ export function SegmentationToolbar({
   align: "narrow" | "wide"
   source?: "personal" | "featured"
   showCustomizeCta?: boolean
+  isEditing?: boolean
+  onEnterEdit?: () => void
+  onDiscard?: () => void
   children?: ReactNode
 }) {
   const t = useTranslations("segmentation.toolbar")
@@ -37,17 +43,37 @@ export function SegmentationToolbar({
       <div className="flex flex-wrap items-center gap-2">
         <SegmentationModeToggle current={view} />
         {source ? <SourceBadge source={source} /> : null}
-        {showCustomizeCta ? (
+        {isEditing ? (
           <Button
             variant="ghost"
             size="sm"
-            disabled
-            aria-disabled
-            title={t("customizeComingSoon")}
+            onClick={onDiscard}
             className="text-xs"
           >
-            {t("customizeCta")}
+            {t("discardEdits")}
           </Button>
+        ) : showCustomizeCta ? (
+          onEnterEdit ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onEnterEdit}
+              className="text-xs"
+            >
+              {t("customizeCta")}
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled
+              aria-disabled
+              title={t("customizeComingSoon")}
+              className="text-xs"
+            >
+              {t("customizeCta")}
+            </Button>
+          )
         ) : null}
         {children}
       </div>

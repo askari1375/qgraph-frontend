@@ -148,7 +148,9 @@
       "sourcePersonal": "نسخه فعلی شما",
       "sourceFeatured": "نقطه شروع پیشنهادی",
       "customizeCta": "شخصی‌سازی این نسخه",
-      "customizeComingSoon": "به‌زودی"
+      "customizeComingSoon": "به‌زودی",
+      "discardEdits": "لغو ویرایش",
+      "editingStatus": "ویرایش محلی · تغییرات ذخیره نشده‌اند"
     },
     "empty": {
       "title": "هنوز بخش‌بندی‌ای وجود ندارد.",

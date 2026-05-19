@@ -17,6 +17,7 @@ import {
 } from "@/features/quran/lib/constants"
 import { parseSurahNumber } from "@/features/quran/lib/parse"
 import { OverviewModeShell } from "@/features/segmentation/components/overview-mode-shell"
+import { SegmentationReaderShell } from "@/features/segmentation/components/segmentation-reader-shell"
 import { SegmentationToolbar } from "@/features/segmentation/components/segmentation-toolbar"
 import { SegmentedAyahStream } from "@/features/segmentation/components/segmented-ayah-stream"
 import { loadSegmentation } from "@/features/segmentation/lib/load-segmentation"
@@ -125,7 +126,7 @@ export default async function SegmentationReaderPage({
       currentVersion = result.version
       versions = [currentVersion]
       source = result.source
-      showCustomizeCta = result.source === "featured"
+      showCustomizeCta = currentVersion.status !== "archived"
     } else {
       currentVersion = null
       versions = []
@@ -170,6 +171,15 @@ export default async function SegmentationReaderPage({
                   source={source}
                   showCustomizeCta={showCustomizeCta}
                 />
+              ) : user ? (
+                <AuthenticatedReaderShell
+                  surahNumber={data.number}
+                  surahAyahCount={data.ayah_count ?? null}
+                  versionPublicId={currentVersion.public_id}
+                  versions={versions}
+                  currentVersion={currentVersion}
+                  source={source}
+                />
               ) : (
                 <>
                   <SegmentationToolbar
@@ -212,6 +222,35 @@ async function ReaderModeContent({
 }) {
   const { blocks } = await loadSegmentation(surahNumber, versionPublicId)
   return <SegmentedAyahStream blocks={blocks} />
+}
+
+async function AuthenticatedReaderShell({
+  surahNumber,
+  surahAyahCount,
+  versionPublicId,
+  versions,
+  currentVersion,
+  source,
+}: {
+  surahNumber: number
+  surahAyahCount: number | null
+  versionPublicId: string
+  versions: SegmentationVersion[]
+  currentVersion: SegmentationVersion
+  source?: "personal" | "featured"
+}) {
+  const { blocks } = await loadSegmentation(surahNumber, versionPublicId)
+  return (
+    <SegmentationReaderShell
+      blocks={blocks}
+      surahAyahCount={surahAyahCount}
+      versions={versions}
+      currentVersion={currentVersion}
+      source={source}
+      isAuthenticated
+      readBody={<SegmentedAyahStream blocks={blocks} />}
+    />
+  )
 }
 
 async function OverviewModeContent({

@@ -148,7 +148,9 @@
       "sourcePersonal": "Your current version",
       "sourceFeatured": "Featured starting point",
       "customizeCta": "Customize this version",
-      "customizeComingSoon": "Coming soon"
+      "customizeComingSoon": "Coming soon",
+      "discardEdits": "Discard",
+      "editingStatus": "Editing locally · changes are not saved"
     },
     "empty": {
       "title": "No segmentation yet.",
