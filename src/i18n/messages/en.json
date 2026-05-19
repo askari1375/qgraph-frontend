@@ -152,6 +152,13 @@
       "discardEdits": "Discard",
       "editingStatus": "Editing locally · changes are not saved"
     },
+    "editor": {
+      "splitHere": "Split after this ayah",
+      "mergeUp": "Merge with previous",
+      "mergeDown": "Merge with next",
+      "titlePlaceholder": "Untitled segment",
+      "summaryPlaceholder": "Add a summary"
+    },
     "empty": {
       "title": "No segmentation yet.",
       "body": "There's no public segmentation available for this surah right now.",

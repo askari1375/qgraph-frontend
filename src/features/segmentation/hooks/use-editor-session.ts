@@ -5,6 +5,11 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import type { SegmentBlock } from "../lib/group-segments"
 import {
   blocksToEditorSegments,
+  mergeWithNext,
+  mergeWithPrevious,
+  setSegmentSummary,
+  setSegmentTitle,
+  splitSegment,
   type EditorSegment,
 } from "../lib/editor-state"
 
@@ -15,6 +20,11 @@ export type EditorSession = {
   enter: () => void
   discard: () => void
   replaceSegments: (next: EditorSegment[]) => void
+  splitAt: (index: number, atAyahNumber: number) => void
+  mergeWithPrev: (index: number) => void
+  mergeWithNext: (index: number) => void
+  updateTitle: (index: number, title: string) => void
+  updateSummary: (index: number, summary: string) => void
 }
 
 export function useEditorSession({
@@ -50,6 +60,49 @@ export function useEditorSession({
     setIsDirty(true)
   }, [])
 
+  const splitAt = useCallback(
+    (index: number, atAyahNumber: number) => {
+      setEditorSegments((prev) => {
+        const next = splitSegment(prev, index, atAyahNumber)
+        if (next !== prev) setIsDirty(true)
+        return next
+      })
+    },
+    []
+  )
+
+  const mergeWithPrev = useCallback((index: number) => {
+    setEditorSegments((prev) => {
+      const next = mergeWithPrevious(prev, index)
+      if (next !== prev) setIsDirty(true)
+      return next
+    })
+  }, [])
+
+  const mergeWithNextFn = useCallback((index: number) => {
+    setEditorSegments((prev) => {
+      const next = mergeWithNext(prev, index)
+      if (next !== prev) setIsDirty(true)
+      return next
+    })
+  }, [])
+
+  const updateTitle = useCallback((index: number, title: string) => {
+    setEditorSegments((prev) => {
+      const next = setSegmentTitle(prev, index, title)
+      if (next !== prev) setIsDirty(true)
+      return next
+    })
+  }, [])
+
+  const updateSummary = useCallback((index: number, summary: string) => {
+    setEditorSegments((prev) => {
+      const next = setSegmentSummary(prev, index, summary)
+      if (next !== prev) setIsDirty(true)
+      return next
+    })
+  }, [])
+
   useEffect(() => {
     if (!isDirty) return
     const handler = (event: BeforeUnloadEvent) => {
@@ -67,5 +120,10 @@ export function useEditorSession({
     enter,
     discard,
     replaceSegments,
+    splitAt,
+    mergeWithPrev,
+    mergeWithNext: mergeWithNextFn,
+    updateTitle,
+    updateSummary,
   }
 }

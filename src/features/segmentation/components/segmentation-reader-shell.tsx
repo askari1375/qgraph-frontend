@@ -72,6 +72,13 @@ export function SegmentationReaderShell({
         <SegmentationEditor
           editorSegments={session.editorSegments}
           ayahsBySurahNumber={ayahsBySurahNumber}
+          actions={{
+            onSplit: session.splitAt,
+            onMergeWithPrev: session.mergeWithPrev,
+            onMergeWithNext: session.mergeWithNext,
+            onUpdateTitle: session.updateTitle,
+            onUpdateSummary: session.updateSummary,
+          }}
         />
       ) : (
         readBody
