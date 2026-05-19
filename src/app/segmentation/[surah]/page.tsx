@@ -134,6 +134,17 @@ export default async function SegmentationReaderPage({
         versions = [owned]
         source = "personal"
         showCustomizeCta = owned.status !== "archived"
+      } else {
+        const featuredCandidates = await loadVersions(number)
+        const featuredMatch = featuredCandidates.find(
+          (candidate) => candidate.public_id === v
+        )
+        if (featuredMatch) {
+          currentVersion = featuredMatch
+          versions = [featuredMatch]
+          source = "featured"
+          showCustomizeCta = featuredMatch.status !== "archived"
+        }
       }
     }
     if (!currentVersion) {

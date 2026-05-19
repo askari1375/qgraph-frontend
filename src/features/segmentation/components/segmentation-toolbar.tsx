@@ -27,6 +27,9 @@ export function SegmentationToolbar({
   showActivate,
   onActivate,
   isActivating,
+  showUseFeatured,
+  onUseFeatured,
+  isUsingFeatured,
   children,
 }: {
   versions: SegmentationVersion[]
@@ -44,6 +47,9 @@ export function SegmentationToolbar({
   showActivate?: boolean
   onActivate?: () => void
   isActivating?: boolean
+  showUseFeatured?: boolean
+  onUseFeatured?: () => void
+  isUsingFeatured?: boolean
   children?: ReactNode
 }) {
   const t = useTranslations("segmentation.toolbar")
@@ -89,6 +95,17 @@ export function SegmentationToolbar({
                 className="text-xs"
               >
                 {t("useThisVersion")}
+              </Button>
+            ) : null}
+            {showUseFeatured && onUseFeatured ? (
+              <Button
+                variant="default"
+                size="sm"
+                onClick={onUseFeatured}
+                disabled={isUsingFeatured}
+                className="text-xs"
+              >
+                {t("useFeaturedAsDefault")}
               </Button>
             ) : null}
             {showCustomizeCta ? (

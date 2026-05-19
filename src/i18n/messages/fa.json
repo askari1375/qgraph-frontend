@@ -163,7 +163,11 @@
       "draftMarkerLabel": "پیش‌نویس",
       "useThisVersion": "استفاده از این نسخه",
       "activatedToast": "این نسخه اکنون فعال است. نسخه قبلی به پیش‌نویس‌ها منتقل شد.",
-      "activateFailedToast": "تغییر نسخه فعال ممکن نشد. دوباره تلاش کنید."
+      "activateFailedToast": "تغییر نسخه فعال ممکن نشد. دوباره تلاش کنید.",
+      "myVersionsSourceHeading": "منبع",
+      "useFeaturedAsDefault": "استفاده از نسخه پیشنهادی به‌عنوان پیش‌فرض",
+      "featuredAsDefaultToast": "نسخه پیشنهادی اکنون پیش‌فرض شماست. نسخه قبلی به پیش‌نویس‌ها منتقل شد.",
+      "featuredAsDefaultFailedToast": "تغییر به نسخه پیشنهادی ممکن نشد. دوباره تلاش کنید."
     },
     "editor": {
       "splitHere": "تقسیم پس از این آیه",

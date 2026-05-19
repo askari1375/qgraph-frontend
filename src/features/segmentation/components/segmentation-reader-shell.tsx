@@ -16,6 +16,7 @@ import { useActivateSegmentationVersion } from "../hooks/use-activate-segmentati
 import { useEditorSession } from "../hooks/use-editor-session"
 import { MY_VERSIONS_QUERY_KEY, useMyVersions } from "../hooks/use-my-versions"
 import { useSavePersonalSnapshot } from "../hooks/use-save-personal-snapshot"
+import { useSetVersionStatus } from "../hooks/use-set-version-status"
 import { autoDraftTitle } from "../lib/auto-draft-title"
 import type { SegmentBlock } from "../lib/group-segments"
 import { VIEW_READER } from "../lib/view-param"
@@ -71,6 +72,7 @@ export function SegmentationReaderShell({
   const session = useEditorSession({ blocks, ayahCount })
   const saveMutation = useSavePersonalSnapshot()
   const activateMutation = useActivateSegmentationVersion()
+  const setStatusMutation = useSetVersionStatus()
 
   const myVersionsQuery = useMyVersions({
     surahNumber: currentVersion.surah_number,
@@ -84,6 +86,14 @@ export function SegmentationReaderShell({
     !session.isEditing &&
     isOwnedCurrent &&
     currentVersion.status !== "active"
+
+  const activePersonal = myVersionsQuery.data?.find(
+    (v) => v.status === "active"
+  )
+  const showUseFeaturedAsDefault =
+    !session.isEditing &&
+    source === "featured" &&
+    activePersonal !== undefined
 
   const canCustomize =
     isAuthenticated && currentVersion.status !== "archived"
@@ -100,6 +110,23 @@ export function SegmentationReaderShell({
         toast.error(t("activateFailedToast"))
       },
     })
+  }
+
+  const handleUseFeaturedAsDefault = () => {
+    if (!activePersonal || setStatusMutation.isPending) return
+    setStatusMutation.mutate(
+      { publicId: activePersonal.public_id, status: "draft" },
+      {
+        onSuccess: () => {
+          toast.success(t("featuredAsDefaultToast"))
+          queryClient.invalidateQueries({ queryKey: MY_VERSIONS_QUERY_KEY })
+          router.refresh()
+        },
+        onError: () => {
+          toast.error(t("featuredAsDefaultFailedToast"))
+        },
+      }
+    )
   }
 
   const handleSave = () => {
@@ -151,6 +178,9 @@ export function SegmentationReaderShell({
         showActivate={showUseThisVersion}
         onActivate={handleActivate}
         isActivating={activateMutation.isPending}
+        showUseFeatured={showUseFeaturedAsDefault}
+        onUseFeatured={handleUseFeaturedAsDefault}
+        isUsingFeatured={setStatusMutation.isPending}
       >
         {isAuthenticated && !session.isEditing ? (
           <MyVersionsMenu

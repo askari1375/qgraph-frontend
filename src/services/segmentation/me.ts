@@ -32,6 +32,17 @@ export async function activateSegmentationVersion(
   return res.data
 }
 
+export async function setSegmentationVersionStatus(
+  publicId: string,
+  status: "draft" | "archived"
+): Promise<SegmentationVersion> {
+  const res = await apiClient.patch<SegmentationVersion>(
+    SEGMENTATION_PATHS.updateVersion(publicId),
+    { status }
+  )
+  return res.data
+}
+
 export async function listMyVersionsForSurah(
   surahNumber: number
 ): Promise<SegmentationVersion[]> {

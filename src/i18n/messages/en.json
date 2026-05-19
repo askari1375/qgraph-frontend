@@ -163,7 +163,11 @@
       "draftMarkerLabel": "Draft",
       "useThisVersion": "Use this version",
       "activatedToast": "This is now your active version. The previous one moved to drafts.",
-      "activateFailedToast": "Couldn't switch active version. Try again."
+      "activateFailedToast": "Couldn't switch active version. Try again.",
+      "myVersionsSourceHeading": "Source",
+      "useFeaturedAsDefault": "Use featured as default",
+      "featuredAsDefaultToast": "Featured is now your default. Your previous version moved to drafts.",
+      "featuredAsDefaultFailedToast": "Couldn't switch to featured. Try again."
     },
     "editor": {
       "splitHere": "Split after this ayah",
