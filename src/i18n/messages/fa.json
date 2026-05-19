@@ -145,7 +145,6 @@
       "description": "بخش‌بندی موضوعی سوره‌ی {number} ({name}): گروه‌بندی آیات پیاپی بر اساس معنای مشترک."
     },
     "toolbar": {
-      "sourcePersonal": "نسخه فعلی شما",
       "sourceFeatured": "نقطه شروع پیشنهادی",
       "customizeCta": "شخصی‌سازی این نسخه",
       "customizeComingSoon": "به‌زودی",

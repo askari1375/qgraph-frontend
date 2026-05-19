@@ -54,7 +54,7 @@ export function SegmentationToolbar({
     >
       <div className="flex flex-wrap items-center gap-2">
         <SegmentationModeToggle current={view} />
-        {source ? <SourceBadge source={source} /> : null}
+        {source === "featured" ? <SourceBadge /> : null}
         {isEditing ? (
           <>
             <Button

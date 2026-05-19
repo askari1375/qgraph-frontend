@@ -145,7 +145,6 @@
       "description": "Thematic segmentation of Surah {number} ({name}): consecutive ayahs grouped by shared meaning."
     },
     "toolbar": {
-      "sourcePersonal": "Your current version",
       "sourceFeatured": "Featured starting point",
       "customizeCta": "Customize this version",
       "customizeComingSoon": "Coming soon",

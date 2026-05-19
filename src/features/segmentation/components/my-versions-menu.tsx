@@ -144,8 +144,10 @@ function MyVersionRow({
         <span
           aria-hidden
           className={cn(
-            "inline-block size-1.5 shrink-0 rounded-full",
-            isActive ? "bg-foreground" : "bg-muted-foreground/40"
+            "inline-block shrink-0 rounded-full",
+            isActive
+              ? "size-2 bg-emerald-500 dark:bg-emerald-400"
+              : "size-1.5 bg-muted-foreground/40"
           )}
         />
         <span className="min-w-0 truncate text-sm text-foreground/90">
