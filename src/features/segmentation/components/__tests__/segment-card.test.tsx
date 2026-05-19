@@ -36,6 +36,8 @@ function segment(partial: Partial<SegmentWithTags> = {}): SegmentWithTags {
     public_id: "seg-1",
     start_ayah: 1,
     end_ayah: 2,
+    start_ayah_number: 1,
+    end_ayah_number: 2,
     title: "",
     summary: "",
     origin: "ai",

@@ -39,7 +39,7 @@ async function loadVersions(
 ): Promise<SegmentationVersion[]> {
   const workspace = await getFeaturedWorkspace()
   const data = await listSegmentationVersions(workspace.slug, {
-    surah: surahNumber,
+    surah_number: surahNumber,
     status: "active",
     ordering: "recent",
   })

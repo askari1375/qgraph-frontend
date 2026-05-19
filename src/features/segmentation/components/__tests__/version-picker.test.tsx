@@ -23,6 +23,7 @@ function v(partial: Partial<SegmentationVersion> = {}): SegmentationVersion {
     public_id: "v-1",
     workspace: 1,
     surah: 2,
+    surah_number: 2,
     title: "Version 1",
     status: "active",
     origin: "ai",

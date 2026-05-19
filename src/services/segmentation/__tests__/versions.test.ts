@@ -81,6 +81,8 @@ describe("getAllSegments", () => {
               public_id: `seg-${start + i + 1}`,
               start_ayah: start + i + 1,
               end_ayah: start + i + 1,
+              start_ayah_number: total - start - i,
+              end_ayah_number: total - start - i,
               title: "",
               summary: "",
               origin: "ai" as const,
@@ -102,8 +104,8 @@ describe("getAllSegments", () => {
 
     const segments = await getAllSegments("multi-page")
     expect(segments).toHaveLength(5)
-    expect(segments[0].start_ayah).toBe(1)
-    expect(segments[4].start_ayah).toBe(5)
+    expect(segments[0].start_ayah_number).toBe(1)
+    expect(segments[4].start_ayah_number).toBe(5)
     expect(calls).toBeGreaterThanOrEqual(1)
   })
 })

@@ -24,6 +24,8 @@ function segment(overrides: Partial<SegmentWithTags> = {}): SegmentWithTags {
     public_id: "seg-1",
     start_ayah: 1001,
     end_ayah: 1002,
+    start_ayah_number: 1,
+    end_ayah_number: 2,
     title: "Creation",
     summary: "A summary",
     origin: "ai",

@@ -8,6 +8,7 @@ export type Workspace = {
   title: string
   description: string
   visibility: WorkspaceVisibility
+  is_default: boolean
   is_featured: boolean
   created_at: string
   updated_at: string
@@ -18,6 +19,7 @@ export type SegmentationVersion = {
   public_id: string
   workspace: number
   surah: number
+  surah_number: number
   title: string
   status: SegmentationStatus
   origin: SegmentationOrigin
@@ -43,6 +45,8 @@ export type SegmentWithTags = {
   public_id: string
   start_ayah: number
   end_ayah: number
+  start_ayah_number: number
+  end_ayah_number: number
   title: string
   summary: string
   origin: SegmentationOrigin
@@ -57,7 +61,7 @@ export type Paginated<T> = {
 }
 
 export type ListSegmentationVersionsParams = {
-  surah?: number
+  surah_number?: number
   status?: SegmentationStatus
   ordering?: string
   search?: string

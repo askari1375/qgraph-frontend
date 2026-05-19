@@ -37,6 +37,8 @@ function segment(
     public_id: publicId,
     start_ayah: 670,
     end_ayah: 671,
+    start_ayah_number: 1,
+    end_ayah_number: 2,
     title: "",
     summary: "",
     origin: "ai",

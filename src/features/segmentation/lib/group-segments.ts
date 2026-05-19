@@ -7,11 +7,11 @@ export type SegmentBlock =
 
 /**
  * Group consecutive ayahs by segment coverage. Backend `start_ayah` and
- * `end_ayah` are **global** ayah numbers (matching `Ayah.number_global`),
- * not in-surah ones, so all comparisons happen on `number_global`.
+ * `end_ayah` are database ids; comparisons use the surah-local
+ * `start_ayah_number` / `end_ayah_number` fields.
  *
  * Backend does not enforce gap-free or non-overlapping segmentation, so we:
- *   - sort segments by start_ayah ascending
+ *   - sort segments by start_ayah_number ascending
  *   - emit covered ranges as `segment` blocks (clamped to the surah's
  *     in-memory ayah range)
  *   - emit uncovered ranges between/before/after segments as `gap` blocks
@@ -25,16 +25,16 @@ export function groupSegments(
   if (ayahs.length === 0) return []
 
   const ordered = [...ayahs].sort(
-    (a, b) => a.number_global - b.number_global
+    (a, b) => a.number_in_surah - b.number_in_surah
   )
-  const byGlobal = new Map<number, Ayah>()
-  for (const a of ordered) byGlobal.set(a.number_global, a)
+  const bySurahNumber = new Map<number, Ayah>()
+  for (const a of ordered) bySurahNumber.set(a.number_in_surah, a)
 
-  const minNum = ordered[0].number_global
-  const maxNum = ordered[ordered.length - 1].number_global
+  const minNum = ordered[0].number_in_surah
+  const maxNum = ordered[ordered.length - 1].number_in_surah
 
   const sortedSegments = [...segments].sort(
-    (a, b) => a.start_ayah - b.start_ayah
+    (a, b) => a.start_ayah_number - b.start_ayah_number
   )
 
   const blocks: SegmentBlock[] = []
@@ -43,15 +43,15 @@ export function groupSegments(
   const ayahsInRange = (start: number, end: number): Ayah[] => {
     const out: Ayah[] = []
     for (let n = start; n <= end; n += 1) {
-      const a = byGlobal.get(n)
+      const a = bySurahNumber.get(n)
       if (a) out.push(a)
     }
     return out
   }
 
   for (const segment of sortedSegments) {
-    const start = Math.max(segment.start_ayah, minNum)
-    const end = Math.min(segment.end_ayah, maxNum)
+    const start = Math.max(segment.start_ayah_number, minNum)
+    const end = Math.min(segment.end_ayah_number, maxNum)
     if (start > end) continue
     if (start < cursor) continue
 

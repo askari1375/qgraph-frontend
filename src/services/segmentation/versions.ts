@@ -32,13 +32,12 @@ export const getAllSegments = cache(
       const res = await listSegments(publicId, {
         page,
         page_size: 200,
-        ordering: "start_ayah",
       })
       segments.push(...res.results)
       if (!res.next) break
       page += 1
     }
-    return segments
+    return segments.sort((a, b) => a.start_ayah_number - b.start_ayah_number)
   }
 )
 

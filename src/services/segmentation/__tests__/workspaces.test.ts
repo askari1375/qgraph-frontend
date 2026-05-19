@@ -15,13 +15,14 @@ describe("getFeaturedWorkspace", () => {
   it("returns the featured public workspace from the backend", async () => {
     const ws = await getFeaturedWorkspace()
     expect(ws.slug).toBe("public")
+    expect(ws.is_default).toBe(true)
     expect(ws.is_featured).toBe(true)
     expect(ws.visibility).toBe("public")
   })
 })
 
 describe("listSegmentationVersions", () => {
-  it("forwards surah, status, and ordering query params", async () => {
+  it("forwards surah_number, status, and ordering query params", async () => {
     let seenParams: URLSearchParams | null = null
     server.use(
       http.get(
@@ -39,12 +40,13 @@ describe("listSegmentationVersions", () => {
     )
 
     await listSegmentationVersions("public", {
-      surah: 5,
+      surah_number: 5,
       status: "active",
       ordering: "recent",
     })
 
-    expect(seenParams!.get("surah")).toBe("5")
+    expect(seenParams!.get("surah_number")).toBe("5")
+    expect(seenParams!.get("surah")).toBeNull()
     expect(seenParams!.get("status")).toBe("active")
     expect(seenParams!.get("ordering")).toBe("recent")
   })

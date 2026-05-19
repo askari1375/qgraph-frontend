@@ -147,6 +147,7 @@ export const FAKE_FEATURED_WORKSPACE: Workspace = {
   title: "PUBLIC",
   description: "Public workspace",
   visibility: "public",
+  is_default: true,
   is_featured: true,
   created_at: "2026-03-04T06:09:24.424844Z",
   updated_at: "2026-03-04T06:09:24.424848Z",
@@ -160,6 +161,7 @@ export const FAKE_VERSIONS: SegmentationVersion[] = [
     public_id: FAKE_VERSION_PUBLIC_ID,
     workspace: 1,
     surah: 2,
+    surah_number: 2,
     title: "AUTO Public Segmentation Surah 002",
     status: "active",
     origin: "ai",
@@ -196,6 +198,8 @@ export const FAKE_SEGMENTS: SegmentWithTags[] = [
     public_id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     start_ayah: 1,
     end_ayah: 3,
+    start_ayah_number: 1,
+    end_ayah_number: 3,
     title: "Opening",
     summary: "",
     origin: "ai",
@@ -206,6 +210,8 @@ export const FAKE_SEGMENTS: SegmentWithTags[] = [
     public_id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
     start_ayah: 4,
     end_ayah: 7,
+    start_ayah_number: 4,
+    end_ayah_number: 7,
     title: "Reckoning",
     summary: "",
     origin: "ai",
@@ -222,9 +228,9 @@ export const segmentationHandlers = [
     `${API_URL}/api/v1/segmentation/public/workspaces/:slug/segmentation-versions/`,
     ({ request }) => {
       const params = new URL(request.url).searchParams
-      const surah = params.get("surah")
-      const filtered = surah
-        ? FAKE_VERSIONS.filter((v) => v.surah === Number(surah))
+      const surahNumber = params.get("surah_number")
+      const filtered = surahNumber
+        ? FAKE_VERSIONS.filter((v) => v.surah_number === Number(surahNumber))
         : FAKE_VERSIONS
       return HttpResponse.json({
         count: filtered.length,

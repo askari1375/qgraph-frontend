@@ -5,12 +5,6 @@ import type { SegmentWithTags } from "@/services/segmentation"
 
 import { groupSegments } from "../group-segments"
 
-/**
- * Tests use surah 5 (Al-Mā'idah). In the backend's global ayah numbering,
- * surah 5 starts at ayah 670, so segment.start_ayah / end_ayah live in
- * that absolute range. The in-surah numbering shown to readers is offset
- * by 669.
- */
 const GLOBAL_OFFSET = 669
 
 function ayah(inSurah: number): Ayah {
@@ -33,6 +27,8 @@ function segment(
     public_id: `seg-${id}`,
     start_ayah: GLOBAL_OFFSET + startInSurah,
     end_ayah: GLOBAL_OFFSET + endInSurah,
+    start_ayah_number: startInSurah,
+    end_ayah_number: endInSurah,
     title: "",
     summary: "",
     origin: "ai",
@@ -62,11 +58,11 @@ describe("groupSegments", () => {
     expect(blocks[0].ayahs.map((a) => a.number_in_surah)).toEqual([1, 2, 3])
   })
 
-  it("matches segments using GLOBAL ayah numbers, not in-surah", () => {
+  it("matches segments using surah-local ayah numbers, not database ids", () => {
     const ayahs = [ayah(1), ayah(2), ayah(3)]
-    // Segment carries the global 670..672; helper must match against
-    // ayah.number_global, not number_in_surah (which is 1..3).
-    const blocks = groupSegments(ayahs, [segment(1, 1, 3)])
+    const blocks = groupSegments(ayahs, [
+      segment(1, 1, 3, { start_ayah: 99901, end_ayah: 99903 }),
+    ])
     expect(blocks[0].kind).toBe("segment")
     expect(blocks[0].ayahs.map((a) => a.number_global)).toEqual([670, 671, 672])
   })
@@ -102,7 +98,7 @@ describe("groupSegments", () => {
     expect(blocks[4].ayahs.map((a) => a.number_in_surah)).toEqual([6])
   })
 
-  it("sorts segments by start_ayah", () => {
+  it("sorts segments by start_ayah_number", () => {
     const ayahs = [1, 2, 3, 4].map(ayah)
     const blocks = groupSegments(ayahs, [
       segment(1, 3, 4),
@@ -115,8 +111,8 @@ describe("groupSegments", () => {
 
   it("clamps segments that extend beyond the surah's ayah range", () => {
     const ayahs = [1, 2, 3].map(ayah)
-    // Segment 0..10 (in-surah) maps to 669..679 globally; only 670..672
-    // exist in the input, so the helper clamps and emits a single segment.
+    // Segment 0..10 extends beyond the surah-local input range, so the
+    // helper clamps and emits a single segment.
     const blocks = groupSegments(ayahs, [segment(1, 0, 10)])
     expect(blocks).toHaveLength(1)
     expect(blocks[0].kind).toBe("segment")
