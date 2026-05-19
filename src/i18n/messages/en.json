@@ -144,6 +144,12 @@
       "title": "Segmentation · Surah {number} · {name}",
       "description": "Thematic segmentation of Surah {number} ({name}): consecutive ayahs grouped by shared meaning."
     },
+    "toolbar": {
+      "sourcePersonal": "Your current version",
+      "sourceFeatured": "Featured starting point",
+      "customizeCta": "Customize this version",
+      "customizeComingSoon": "Coming soon"
+    },
     "empty": {
       "title": "No segmentation yet.",
       "body": "There's no public segmentation available for this surah right now.",

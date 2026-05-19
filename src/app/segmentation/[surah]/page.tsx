@@ -24,12 +24,14 @@ import {
   parseView,
   VIEW_OVERVIEW,
 } from "@/features/segmentation/lib/view-param"
+import { getServerSession } from "@/lib/auth/session.server"
 import { getSurah } from "@/services/quran"
 import {
   getFeaturedWorkspace,
   listSegmentationVersions,
   type SegmentationVersion,
 } from "@/services/segmentation"
+import { getCurrentSegmentationVersion } from "@/services/segmentation/me.server"
 
 type Params = Promise<{ surah: string }>
 type Search = Promise<{ v?: string; view?: string }>
@@ -103,16 +105,35 @@ export default async function SegmentationReaderPage({
   const view = parseView(rawView)
   const isOverview = view === VIEW_OVERVIEW
 
-  const [data, versions, t] = await Promise.all([
+  const [data, t, user] = await Promise.all([
     getSurah(number),
-    loadVersions(number),
     getTranslations("segmentation.reader"),
+    getServerSession(),
   ])
 
   const showBismillah =
     data.number !== SURAH_FATIHA_NUMBER && data.number !== SURAH_TAWBAH_NUMBER
 
-  const currentVersion = pickCurrentVersion(versions, v)
+  let versions: SegmentationVersion[]
+  let currentVersion: SegmentationVersion | null
+  let source: "personal" | "featured" | undefined
+  let showCustomizeCta = false
+
+  if (user) {
+    const result = await getCurrentSegmentationVersion(number)
+    if (result) {
+      currentVersion = result.version
+      versions = [currentVersion]
+      source = result.source
+      showCustomizeCta = result.source === "featured"
+    } else {
+      currentVersion = null
+      versions = []
+    }
+  } else {
+    versions = await loadVersions(number)
+    currentVersion = pickCurrentVersion(versions, v)
+  }
 
   const containerWidth = isOverview ? "max-w-6xl" : "max-w-3xl"
 
@@ -146,6 +167,8 @@ export default async function SegmentationReaderPage({
                   versionPublicId={currentVersion.public_id}
                   versions={versions}
                   currentVersionPublicId={currentVersion.public_id}
+                  source={source}
+                  showCustomizeCta={showCustomizeCta}
                 />
               ) : (
                 <>
@@ -154,6 +177,8 @@ export default async function SegmentationReaderPage({
                     currentVersionPublicId={currentVersion.public_id}
                     view={view}
                     align="narrow"
+                    source={source}
+                    showCustomizeCta={showCustomizeCta}
                   />
                   <ReaderModeContent
                     surahNumber={data.number}
@@ -194,11 +219,15 @@ async function OverviewModeContent({
   versionPublicId,
   versions,
   currentVersionPublicId,
+  source,
+  showCustomizeCta,
 }: {
   surahNumber: number
   versionPublicId: string
   versions: SegmentationVersion[]
   currentVersionPublicId: string
+  source?: "personal" | "featured"
+  showCustomizeCta?: boolean
 }) {
   const { blocks } = await loadSegmentation(surahNumber, versionPublicId)
   return (
@@ -207,6 +236,8 @@ async function OverviewModeContent({
       surahNumber={surahNumber}
       versions={versions}
       currentVersionPublicId={currentVersionPublicId}
+      source={source}
+      showCustomizeCta={showCustomizeCta}
     />
   )
 }

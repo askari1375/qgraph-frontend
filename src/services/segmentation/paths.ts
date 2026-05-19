@@ -6,4 +6,6 @@ export const SEGMENTATION_PATHS = {
     `/api/v1/segmentation/public/segmentation-versions/${publicId}/segments/`,
   versionTags: (publicId: string) =>
     `/api/v1/segmentation/public/segmentation-versions/${publicId}/tags/`,
+  currentVersion: (surahNumber: number) =>
+    `/api/v1/segmentation/me/surahs/${surahNumber}/current-version/`,
 } as const

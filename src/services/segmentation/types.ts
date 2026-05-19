@@ -53,6 +53,11 @@ export type SegmentWithTags = {
   tags: Tag[]
 }
 
+export type CurrentSegmentationVersion = {
+  source: "personal" | "featured"
+  version: SegmentationVersion
+}
+
 export type Paginated<T> = {
   count: number
   next: string | null

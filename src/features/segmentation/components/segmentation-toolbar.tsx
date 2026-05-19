@@ -1,10 +1,14 @@
 import type { ReactNode } from "react"
 
+import { useTranslations } from "next-intl"
+
+import { Button } from "@/components/ui/button"
 import type { SegmentationVersion } from "@/services/segmentation"
 
 import type { SegmentationView } from "../lib/view-param"
 
 import { SegmentationModeToggle } from "./segmentation-mode-toggle"
+import { SourceBadge } from "./source-badge"
 import { VersionPicker } from "./version-picker"
 
 export function SegmentationToolbar({
@@ -12,14 +16,19 @@ export function SegmentationToolbar({
   currentVersionPublicId,
   view,
   align,
+  source,
+  showCustomizeCta,
   children,
 }: {
   versions: SegmentationVersion[]
   currentVersionPublicId: string
   view: SegmentationView
   align: "narrow" | "wide"
+  source?: "personal" | "featured"
+  showCustomizeCta?: boolean
   children?: ReactNode
 }) {
+  const t = useTranslations("segmentation.toolbar")
   const wrapperWidth = align === "wide" ? "max-w-6xl" : "max-w-2xl"
   return (
     <div
@@ -27,6 +36,19 @@ export function SegmentationToolbar({
     >
       <div className="flex flex-wrap items-center gap-2">
         <SegmentationModeToggle current={view} />
+        {source ? <SourceBadge source={source} /> : null}
+        {showCustomizeCta ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled
+            aria-disabled
+            title={t("customizeComingSoon")}
+            className="text-xs"
+          >
+            {t("customizeCta")}
+          </Button>
+        ) : null}
         {children}
       </div>
       <div className="ms-auto flex items-center">
