@@ -8,7 +8,6 @@ import type { SegmentationVersion } from "@/services/segmentation"
 import type { SegmentationView } from "../lib/view-param"
 
 import { SegmentationModeToggle } from "./segmentation-mode-toggle"
-import { SourceBadge } from "./source-badge"
 import { VersionPicker } from "./version-picker"
 
 export function SegmentationToolbar({
@@ -16,7 +15,6 @@ export function SegmentationToolbar({
   currentVersionPublicId,
   view,
   align,
-  source,
   showCustomizeCta,
   isEditing,
   onEnterEdit,
@@ -36,7 +34,6 @@ export function SegmentationToolbar({
   currentVersionPublicId: string
   view: SegmentationView
   align: "narrow" | "wide"
-  source?: "personal" | "featured"
   showCustomizeCta?: boolean
   isEditing?: boolean
   onEnterEdit?: () => void
@@ -60,7 +57,6 @@ export function SegmentationToolbar({
     >
       <div className="flex flex-wrap items-center gap-2">
         <SegmentationModeToggle current={view} />
-        {source === "featured" ? <SourceBadge /> : null}
         {isEditing ? (
           <>
             <Button

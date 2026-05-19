@@ -145,7 +145,6 @@
       "description": "بخش‌بندی موضوعی سوره‌ی {number} ({name}): گروه‌بندی آیات پیاپی بر اساس معنای مشترک."
     },
     "toolbar": {
-      "sourceFeatured": "نقطه شروع پیشنهادی",
       "customizeCta": "شخصی‌سازی این نسخه",
       "customizeComingSoon": "به‌زودی",
       "discardEdits": "لغو ویرایش",
@@ -161,6 +160,7 @@
       "myVersionsLoading": "در حال بارگذاری…",
       "activeMarkerLabel": "فعال",
       "draftMarkerLabel": "پیش‌نویس",
+      "featuredMarkerLabel": "پیشنهادی",
       "useThisVersion": "استفاده از این نسخه",
       "activatedToast": "این نسخه اکنون فعال است. نسخه قبلی به پیش‌نویس‌ها منتقل شد.",
       "activateFailedToast": "تغییر نسخه فعال ممکن نشد. دوباره تلاش کنید.",

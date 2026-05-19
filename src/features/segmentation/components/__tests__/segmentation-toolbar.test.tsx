@@ -30,7 +30,7 @@ function makeVersion(public_id: string): SegmentationVersion {
 }
 
 describe("SegmentationToolbar", () => {
-  it("renders neither badge nor customize CTA by default (anonymous flow)", () => {
+  it("renders no customize CTA by default (anonymous flow)", () => {
     renderWithProviders(
       <SegmentationToolbar
         versions={[makeVersion("v1")]}
@@ -39,23 +39,9 @@ describe("SegmentationToolbar", () => {
         align="narrow"
       />
     )
-    expect(screen.queryByText("Featured starting point")).not.toBeInTheDocument()
     expect(
       screen.queryByRole("button", { name: /customize this version/i })
     ).not.toBeInTheDocument()
-  })
-
-  it("does not render a source badge when source='personal'", () => {
-    renderWithProviders(
-      <SegmentationToolbar
-        versions={[makeVersion("v1")]}
-        currentVersionPublicId="v1"
-        view="reader"
-        align="narrow"
-        source="personal"
-      />
-    )
-    expect(screen.queryByText("Featured starting point")).not.toBeInTheDocument()
   })
 
   it("renders a disabled CTA with tooltip when showCustomizeCta is true but no handler is provided", () => {
@@ -65,11 +51,9 @@ describe("SegmentationToolbar", () => {
         currentVersionPublicId="v1"
         view="reader"
         align="narrow"
-        source="featured"
         showCustomizeCta
       />
     )
-    expect(screen.getByText("Featured starting point")).toBeInTheDocument()
     const cta = screen.getByRole("button", { name: /customize this version/i })
     expect(cta).toBeDisabled()
     expect(cta).toHaveAttribute("title", "Coming soon")
@@ -83,7 +67,6 @@ describe("SegmentationToolbar", () => {
         currentVersionPublicId="v1"
         view="reader"
         align="narrow"
-        source="featured"
         showCustomizeCta
         onEnterEdit={onEnterEdit}
       />
@@ -102,7 +85,6 @@ describe("SegmentationToolbar", () => {
         currentVersionPublicId="v1"
         view="reader"
         align="narrow"
-        source="featured"
         isEditing
         onDiscard={onDiscard}
       />

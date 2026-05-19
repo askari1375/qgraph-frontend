@@ -167,7 +167,6 @@ export function SegmentationReaderShell({
         currentVersionPublicId={currentVersion.public_id}
         view={VIEW_READER}
         align="narrow"
-        source={source}
         showCustomizeCta={canCustomize && !session.isEditing}
         isEditing={session.isEditing}
         onEnterEdit={session.enter}

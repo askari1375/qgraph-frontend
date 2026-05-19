@@ -96,14 +96,12 @@ export function OverviewModeShell({
   surahNumber,
   versions,
   currentVersionPublicId,
-  source,
   showCustomizeCta,
 }: {
   blocks: SegmentBlock[]
   surahNumber: number
   versions: SegmentationVersion[]
   currentVersionPublicId: string
-  source?: "personal" | "featured"
   showCustomizeCta?: boolean
 }) {
   const [contentMode, setContentMode] =
@@ -164,7 +162,6 @@ export function OverviewModeShell({
         currentVersionPublicId={currentVersionPublicId}
         view={VIEW_OVERVIEW}
         align="wide"
-        source={source}
         showCustomizeCta={showCustomizeCta}
       >
         <OverviewContentModeControl

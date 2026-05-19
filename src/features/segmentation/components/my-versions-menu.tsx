@@ -133,7 +133,7 @@ export function MyVersionsMenu({
                       isCurrent={
                         featuredVersion.public_id === currentVersionPublicId
                       }
-                      label={t("sourceFeatured")}
+                      label={t("featuredMarkerLabel")}
                       onPick={() => onPick(featuredVersion.public_id)}
                     />
                   </li>

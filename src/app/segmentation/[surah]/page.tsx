@@ -196,7 +196,6 @@ export default async function SegmentationReaderPage({
                   versionPublicId={currentVersion.public_id}
                   versions={versions}
                   currentVersionPublicId={currentVersion.public_id}
-                  source={source}
                   showCustomizeCta={showCustomizeCta}
                   isOwned={source === "personal"}
                 />
@@ -216,7 +215,6 @@ export default async function SegmentationReaderPage({
                     currentVersionPublicId={currentVersion.public_id}
                     view={view}
                     align="narrow"
-                    source={source}
                     showCustomizeCta={showCustomizeCta}
                   />
                   <ReaderModeContent
@@ -291,7 +289,6 @@ async function OverviewModeContent({
   versionPublicId,
   versions,
   currentVersionPublicId,
-  source,
   showCustomizeCta,
   isOwned,
 }: {
@@ -299,7 +296,6 @@ async function OverviewModeContent({
   versionPublicId: string
   versions: SegmentationVersion[]
   currentVersionPublicId: string
-  source?: "personal" | "featured"
   showCustomizeCta?: boolean
   isOwned: boolean
 }) {
@@ -314,7 +310,6 @@ async function OverviewModeContent({
       surahNumber={surahNumber}
       versions={versions}
       currentVersionPublicId={currentVersionPublicId}
-      source={source}
       showCustomizeCta={showCustomizeCta}
     />
   )
