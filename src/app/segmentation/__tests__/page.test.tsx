@@ -1,10 +1,30 @@
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import SegmentationIndexPage, {
   generateMetadata,
 } from "@/app/segmentation/page"
+import type { Workspace } from "@/services/segmentation/types"
 
 import { renderWithProviders, screen } from "../../../../tests/test-utils"
+
+const getServerSessionMock = vi.fn()
+vi.mock("@/lib/auth/session.server", () => ({
+  getServerSession: () => getServerSessionMock(),
+}))
+
+const getMyWorkspaceServerMock = vi.fn()
+const listMyWorkspacesServerMock = vi.fn()
+vi.mock("@/services/segmentation/workspaces.server", () => ({
+  getMyWorkspaceServer: () => getMyWorkspaceServerMock(),
+  listMyWorkspacesServer: () => listMyWorkspacesServerMock(),
+}))
+
+const getFeaturedWorkspaceMock = vi.fn()
+const listPublicWorkspacesMock = vi.fn()
+vi.mock("@/services/segmentation", () => ({
+  getFeaturedWorkspace: () => getFeaturedWorkspaceMock(),
+  listPublicWorkspaces: (params: unknown) => listPublicWorkspacesMock(params),
+}))
 
 vi.mock("@/components/site-header", () => ({
   SiteHeader: () => <div data-testid="site-header" />,
@@ -14,30 +34,125 @@ vi.mock("@/components/site-footer", () => ({
   SiteFooter: () => <div data-testid="site-footer" />,
 }))
 
-const surahIndexSpy = vi.fn()
-vi.mock("@/features/quran/components/surah-index", () => ({
-  SurahIndex: (props: { basePath?: string }) => {
-    surahIndexSpy(props)
-    return <div data-testid="surah-index" data-base-path={props.basePath} />
-  },
-}))
+const FEATURED: Workspace = {
+  id: 1,
+  slug: "the-quran-club",
+  title: "The Quran Club",
+  description: "",
+  visibility: "public",
+  is_default: false,
+  is_featured: true,
+  created_at: "2026-03-01T00:00:00Z",
+  updated_at: "2026-03-01T00:00:00Z",
+}
 
-describe("Segmentation index page", () => {
+const DEFAULT_PERSONAL: Workspace = {
+  id: 42,
+  slug: "my-study",
+  title: "My Study",
+  description: "",
+  visibility: "private",
+  is_default: true,
+  is_featured: false,
+  created_at: "2026-05-01T00:00:00Z",
+  updated_at: "2026-05-01T00:00:00Z",
+}
+
+beforeEach(() => {
+  getServerSessionMock.mockReset()
+  getMyWorkspaceServerMock.mockReset()
+  listMyWorkspacesServerMock.mockReset()
+  getFeaturedWorkspaceMock.mockReset()
+  listPublicWorkspacesMock.mockReset()
+})
+
+describe("Segmentation index page — metadata", () => {
   it("generates localized metadata", async () => {
     const metadata = await generateMetadata()
     expect(metadata.title).toBe("Segmentation")
     expect(metadata.alternates?.canonical).toBe("/segmentation")
   })
+})
 
-  it("renders the segmentation header and passes basePath to SurahIndex", async () => {
+describe("Segmentation index page — anonymous", () => {
+  it("shows featured workspace selected with public-workspace cards", async () => {
+    getServerSessionMock.mockResolvedValue(null)
+    getFeaturedWorkspaceMock.mockResolvedValue(FEATURED)
+    listPublicWorkspacesMock.mockResolvedValue({
+      count: 1,
+      next: null,
+      previous: null,
+      results: [FEATURED],
+    })
+
     const element = await SegmentationIndexPage()
     renderWithProviders(element)
 
     expect(
-      screen.getByRole("heading", { name: /map of meaning/i })
+      screen.getByRole("heading", { name: /choose a workspace/i })
     ).toBeInTheDocument()
 
-    const stub = screen.getByTestId("surah-index")
-    expect(stub).toHaveAttribute("data-base-path", "/segmentation")
+    const surahsLink = screen.getByRole("link", { name: /open surahs/i })
+    expect(surahsLink).toHaveAttribute(
+      "href",
+      "/segmentation/the-quran-club/surahs"
+    )
+    const tagsLink = screen.getByRole("link", { name: /open tags/i })
+    expect(tagsLink).toHaveAttribute(
+      "href",
+      "/segmentation/the-quran-club/tags"
+    )
+
+    expect(getMyWorkspaceServerMock).not.toHaveBeenCalled()
+    expect(listMyWorkspacesServerMock).not.toHaveBeenCalled()
+  })
+
+  it("renders the empty state when no public workspaces are available", async () => {
+    getServerSessionMock.mockResolvedValue(null)
+    getFeaturedWorkspaceMock.mockRejectedValue(new Error("not configured"))
+    listPublicWorkspacesMock.mockResolvedValue({
+      count: 0,
+      next: null,
+      previous: null,
+      results: [],
+    })
+
+    const element = await SegmentationIndexPage()
+    renderWithProviders(element)
+
+    expect(
+      screen.getByRole("heading", { name: /no workspace yet/i })
+    ).toBeInTheDocument()
+  })
+})
+
+describe("Segmentation index page — authenticated", () => {
+  it("selects the user's default personal workspace and lists public workspaces", async () => {
+    getServerSessionMock.mockResolvedValue({
+      id: 1,
+      email: "u@example.com",
+      first_name: "",
+      last_name: "",
+    })
+    getMyWorkspaceServerMock.mockResolvedValue(DEFAULT_PERSONAL)
+    listMyWorkspacesServerMock.mockResolvedValue([DEFAULT_PERSONAL])
+    getFeaturedWorkspaceMock.mockResolvedValue(FEATURED)
+    listPublicWorkspacesMock.mockResolvedValue({
+      count: 1,
+      next: null,
+      previous: null,
+      results: [FEATURED],
+    })
+
+    const element = await SegmentationIndexPage()
+    renderWithProviders(element)
+
+    const surahsLink = screen.getByRole("link", { name: /open surahs/i })
+    expect(surahsLink).toHaveAttribute(
+      "href",
+      "/segmentation/my-study/surahs"
+    )
+    const tagsLink = screen.getByRole("link", { name: /open tags/i })
+    expect(tagsLink).toHaveAttribute("href", "/segmentation/my-study/tags")
   })
 })

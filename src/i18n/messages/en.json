@@ -227,6 +227,44 @@
       "title": "Surah not found.",
       "body": "The surah number you requested isn't valid.",
       "backToIndex": "Back to the index"
+    },
+    "dashboard": {
+      "kicker": "Workspaces",
+      "title": "Choose a workspace to read or build segmentations.",
+      "subtitle": "Each workspace owns its own segmentations and tags. Switch between yours and public ones.",
+      "switcherLabel": "Workspace",
+      "switcherSrLabel": "Select a workspace",
+      "personalGroup": "My workspaces",
+      "publicGroup": "Public workspaces",
+      "defaultBadge": "Default",
+      "featuredBadge": "Featured",
+      "cards": {
+        "surahsTitle": "Surahs",
+        "surahsDescription": "Read or edit the surah segmentations of this workspace.",
+        "surahsCta": "Open surahs",
+        "tagsTitle": "Tags",
+        "tagsDescription": "Manage the topical tags that segments can carry.",
+        "tagsCta": "Open tags"
+      },
+      "emptyState": {
+        "title": "No workspace yet.",
+        "body": "Sign in to create or browse personal workspaces."
+      }
+    },
+    "placeholder": {
+      "comingSoonKicker": "Coming soon",
+      "surahsTitle": "Surahs · {workspace}",
+      "surahsBody": "The workspace-aware surah list is on its way. Until then, keep using the existing reader.",
+      "surahTitle": "Surah {number} · {workspace}",
+      "surahBody": "The workspace-aware reader is being built. Open the legacy reader from the surah index for now.",
+      "tagsTitle": "Tags · {workspace}",
+      "tagsBody": "Workspace tag management is being built. Stay tuned.",
+      "backToDashboard": "Back to /segmentation"
+    },
+    "notFoundWorkspace": {
+      "title": "Workspace not found.",
+      "body": "This workspace is private, doesn't exist, or you don't have access to it.",
+      "backToDashboard": "Back to /segmentation"
     }
   },
   "auth": {

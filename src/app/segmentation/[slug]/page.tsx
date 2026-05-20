@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 
 import { BrandOrnament } from "@/components/brand-mark"
@@ -40,8 +40,12 @@ import {
   getOwnedSegmentationVersion,
 } from "@/services/segmentation/me.server"
 
-type Params = Promise<{ surah: string }>
+type Params = Promise<{ slug: string }>
 type Search = Promise<{ v?: string; view?: string }>
+
+function isNumericSurahSlug(slug: string): boolean {
+  return /^\d+$/.test(slug)
+}
 
 async function loadVersions(
   surahNumber: number
@@ -73,8 +77,9 @@ export async function generateMetadata({
   params: Params
 }): Promise<Metadata> {
   const t = await getTranslations("segmentation.readerMetadata")
-  const { surah } = await params
-  const number = parseSurahNumber(surah)
+  const { slug } = await params
+  if (!isNumericSurahSlug(slug)) return {}
+  const number = parseSurahNumber(slug)
   if (number === null) return {}
   try {
     const data = await getSurah(number)
@@ -104,9 +109,12 @@ export default async function SegmentationReaderPage({
   params: Params
   searchParams: Search
 }) {
-  const { surah } = await params
+  const { slug } = await params
   const { v, view: rawView } = await searchParams
-  const number = parseSurahNumber(surah)
+  if (!isNumericSurahSlug(slug)) {
+    redirect(`/segmentation/${slug}/surahs`)
+  }
+  const number = parseSurahNumber(slug)
   if (number === null) notFound()
 
   const view = parseView(rawView)
