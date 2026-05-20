@@ -10,6 +10,11 @@ import {
 
 export const MY_VERSIONS_QUERY_KEY = ["segmentation", "my-versions"] as const
 
+/**
+ * @deprecated Use a workspace-scoped versions query that ships in Phase 4 of
+ * the workspace-aware segmentation migration. This hook wraps the
+ * default-workspace-only `listMyVersionsForSurah` service.
+ */
 export function useMyVersions({
   surahNumber,
   enabled,

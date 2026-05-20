@@ -101,3 +101,63 @@ export type ListVersionTagsParams = {
   page?: number
   page_size?: number
 }
+
+export type WorkspaceAccess = "owner" | "public"
+
+export type ResolvedWorkspace = {
+  workspace: Workspace
+  access: WorkspaceAccess
+}
+
+export type SnapshotSegment = {
+  start_ayah_number: number
+  end_ayah_number: number
+  title?: string
+  summary?: string
+  tags?: string[]
+}
+
+export type WorkspaceSnapshotPayload =
+  | {
+      base_version_public_id: string
+      title?: string
+      segments: SnapshotSegment[]
+    }
+  | {
+      surah_number: number
+      title?: string
+      segments: SnapshotSegment[]
+    }
+
+export type CreateWorkspaceTagPayload = {
+  name: string
+  color?: string
+  description?: string
+}
+
+export type UpdateTagPayload = {
+  name?: string
+  color?: string
+  description?: string
+}
+
+export type ImportTagsPayload =
+  | { source_tag_public_id: string }
+  | { source_tag_public_ids: string[] }
+
+export type ImportTagsBulkResult = {
+  created: Tag[]
+  skipped: Array<{ source_tag_public_id: string; reason: string }>
+  errors: Array<{ source_tag_public_id: string; reason: string }>
+}
+
+export type ListWorkspacesParams = {
+  page?: number
+  page_size?: number
+}
+
+export type ListWorkspaceTagsParams = {
+  q?: string
+  page?: number
+  page_size?: number
+}

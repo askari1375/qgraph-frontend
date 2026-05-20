@@ -8,6 +8,13 @@ import type {
   Workspace,
 } from "./types"
 
+/**
+ * @deprecated Use `createWorkspaceSnapshot(slug, payload)` from
+ * `./workspaces` instead. The workspace-aware save endpoint takes the
+ * destination workspace from the route and accepts either
+ * `base_version_public_id` or `surah_number`. This default-workspace-only
+ * function will be removed once the workspace-aware migration completes.
+ */
 export async function savePersonalSnapshot(
   payload: SavePersonalSnapshotPayload
 ): Promise<SegmentationVersion> {
@@ -60,12 +67,18 @@ export async function deleteSegmentationVersion(
   await apiClient.delete(SEGMENTATION_PATHS.updateVersion(publicId))
 }
 
+/**
+ * @deprecated Use `listWorkspaceVersions(slug, { surah_number })` from
+ * `./workspaces` once the caller knows the workspace slug from the route.
+ * This default-workspace-only helper will be removed when the
+ * workspace-aware migration completes.
+ */
 export async function listMyVersionsForSurah(
   surahNumber: number
 ): Promise<SegmentationVersion[]> {
   const workspace = await getMyWorkspace()
   const res = await apiClient.get<Paginated<SegmentationVersion>>(
-    SEGMENTATION_PATHS.ownerWorkspaceVersions(workspace.slug),
+    SEGMENTATION_PATHS.workspaceVersions(workspace.slug),
     {
       params: {
         surah_number: surahNumber,
