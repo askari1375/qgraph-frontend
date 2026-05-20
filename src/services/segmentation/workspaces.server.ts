@@ -8,8 +8,10 @@ import { API_URL } from "@/lib/env"
 
 import { SEGMENTATION_PATHS } from "./paths"
 import type {
+  ListSegmentationVersionsParams,
   Paginated,
   ResolvedWorkspace,
+  SegmentationVersion,
   Workspace,
 } from "./types"
 
@@ -76,6 +78,24 @@ export const getPublicWorkspaceBySlugServer = cache(
     return publicJson<Workspace>(
       SEGMENTATION_PATHS.publicWorkspaceBySlug(slug)
     )
+  }
+)
+
+export const listWorkspaceVersionsServer = cache(
+  async (
+    slug: string,
+    params: ListSegmentationVersionsParams = {}
+  ): Promise<SegmentationVersion[]> => {
+    const query = new URLSearchParams()
+    if (params.surah_number !== undefined) {
+      query.set("surah_number", String(params.surah_number))
+    }
+    if (params.status) query.set("status", params.status)
+    if (params.ordering) query.set("ordering", params.ordering)
+    query.set("page_size", String(params.page_size ?? 200))
+    const path = `${SEGMENTATION_PATHS.workspaceVersions(slug)}?${query.toString()}`
+    const page = await authedJson<Paginated<SegmentationVersion>>(path)
+    return page?.results ?? []
   }
 )
 

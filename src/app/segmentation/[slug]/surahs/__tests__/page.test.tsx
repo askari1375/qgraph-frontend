@@ -6,14 +6,18 @@ import type { Workspace } from "@/services/segmentation/types"
 import { renderWithProviders, screen } from "../../../../../../tests/test-utils"
 
 const resolveWorkspaceServerMock = vi.fn()
-vi.mock("@/services/segmentation/workspaces.server", () => ({
-  resolveWorkspaceServer: (slug: string) => resolveWorkspaceServerMock(slug),
-}))
 
 const listPublicWorkspaceVersionsMock = vi.fn()
 vi.mock("@/services/segmentation", () => ({
   listPublicWorkspaceVersions: (slug: string, params: unknown) =>
     listPublicWorkspaceVersionsMock(slug, params),
+}))
+
+const listWorkspaceVersionsServerMock = vi.fn()
+vi.mock("@/services/segmentation/workspaces.server", () => ({
+  resolveWorkspaceServer: (slug: string) => resolveWorkspaceServerMock(slug),
+  listWorkspaceVersionsServer: (slug: string, params: unknown) =>
+    listWorkspaceVersionsServerMock(slug, params),
 }))
 
 const listSurahsMock = vi.fn()
@@ -64,9 +68,11 @@ vi.mock(
     WorkspaceSurahPicker: ({
       surahs,
       basePath,
+      markedSurahNumbers,
     }: {
       surahs: Array<{ number: number; transliteration: string }>
       basePath: string
+      markedSurahNumbers?: ReadonlySet<number>
     }) =>
       surahs.length === 0 ? (
         <div role="heading" aria-level={2}>
@@ -75,7 +81,12 @@ vi.mock(
       ) : (
         <ul>
           {surahs.map((s) => (
-            <li key={s.number}>
+            <li
+              key={s.number}
+              data-has-version={
+                markedSurahNumbers?.has(s.number) ? "true" : undefined
+              }
+            >
               <a href={`${basePath}/${s.number}`}>{s.transliteration}</a>
             </li>
           ))}
@@ -109,6 +120,7 @@ const OWNED_WORKSPACE: Workspace = {
 beforeEach(() => {
   resolveWorkspaceServerMock.mockReset()
   listPublicWorkspaceVersionsMock.mockReset()
+  listWorkspaceVersionsServerMock.mockReset()
   listSurahsMock.mockReset()
 })
 
@@ -206,10 +218,39 @@ describe("WorkspaceSurahsPage — public", () => {
 })
 
 describe("WorkspaceSurahsPage — owner", () => {
-  it("renders the placeholder for owner access (Phase 4 will fill this in)", async () => {
+  it("lists all surahs with a marker on the ones that have a version", async () => {
     resolveWorkspaceServerMock.mockResolvedValue({
       workspace: OWNED_WORKSPACE,
       access: "owner",
+    })
+    listWorkspaceVersionsServerMock.mockResolvedValue([
+      { id: 1, public_id: "v1", surah_number: 2, workspace: 42 },
+      { id: 2, public_id: "v2", surah_number: 9, workspace: 42 },
+    ])
+    listSurahsMock.mockResolvedValue({
+      count: 3,
+      next: null,
+      previous: null,
+      results: [
+        {
+          number: 1,
+          arabic_name: "Fatiha",
+          transliteration: "Al-Fātiḥah",
+          ayah_count: 7,
+        },
+        {
+          number: 2,
+          arabic_name: "Baqarah",
+          transliteration: "Al-Baqarah",
+          ayah_count: 286,
+        },
+        {
+          number: 9,
+          arabic_name: "Tawbah",
+          transliteration: "At-Tawbah",
+          ayah_count: 129,
+        },
+      ],
     })
 
     const element = await WorkspaceSurahsPage({
@@ -217,10 +258,20 @@ describe("WorkspaceSurahsPage — owner", () => {
     })
     renderWithProviders(element)
 
-    expect(
-      screen.getByRole("heading", { name: /coming soon|surahs · my study/i })
-    ).toBeInTheDocument()
     expect(listPublicWorkspaceVersionsMock).not.toHaveBeenCalled()
+    const links = screen.getAllByRole("link")
+    const surahHrefs = links
+      .map((l) => l.getAttribute("href"))
+      .filter((h): h is string =>
+        Boolean(h?.startsWith("/segmentation/my-study/surahs/"))
+      )
+    expect(surahHrefs).toEqual([
+      "/segmentation/my-study/surahs/1",
+      "/segmentation/my-study/surahs/2",
+      "/segmentation/my-study/surahs/9",
+    ])
+    const marked = document.querySelectorAll("[data-has-version]")
+    expect(marked).toHaveLength(2)
   })
 })
 

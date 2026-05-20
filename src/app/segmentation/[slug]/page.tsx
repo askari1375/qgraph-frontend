@@ -39,6 +39,7 @@ import {
   getCurrentSegmentationVersion,
   getOwnedSegmentationVersion,
 } from "@/services/segmentation/me.server"
+import { getMyWorkspaceServer } from "@/services/segmentation/workspaces.server"
 
 type Params = Promise<{ slug: string }>
 type Search = Promise<{ v?: string; view?: string }>
@@ -132,8 +133,11 @@ export default async function SegmentationReaderPage({
   let versions: SegmentationVersion[] = []
   let currentVersion: SegmentationVersion | null = null
   let source: "personal" | "featured" | undefined
+  let defaultWorkspaceSlug: string | null = null
 
   if (user) {
+    const defaultWorkspace = await getMyWorkspaceServer()
+    defaultWorkspaceSlug = defaultWorkspace?.slug ?? null
     if (v) {
       const owned = await getOwnedSegmentationVersion(v)
       if (owned && owned.surah_number === number) {
@@ -194,7 +198,7 @@ export default async function SegmentationReaderPage({
           {showBismillah ? <Bismillah /> : null}
 
           {currentVersion ? (
-            user ? (
+            user && defaultWorkspaceSlug ? (
               <AuthenticatedSegmentationContent
                 isOverview={isOverview}
                 surahNumber={data.number}
@@ -203,6 +207,7 @@ export default async function SegmentationReaderPage({
                 currentVersion={currentVersion}
                 source={source}
                 isOwned={source === "personal"}
+                workspaceSlug={defaultWorkspaceSlug}
               />
             ) : isOverview ? (
               <OverviewModeContent
@@ -261,6 +266,7 @@ async function AuthenticatedSegmentationContent({
   currentVersion,
   source,
   isOwned,
+  workspaceSlug,
 }: {
   isOverview: boolean
   surahNumber: number
@@ -269,6 +275,7 @@ async function AuthenticatedSegmentationContent({
   currentVersion: SegmentationVersion
   source?: "personal" | "featured"
   isOwned: boolean
+  workspaceSlug: string
 }) {
   const result = isOwned
     ? await loadOwnedSegmentation(surahNumber, currentVersion.public_id)
@@ -284,6 +291,7 @@ async function AuthenticatedSegmentationContent({
       versions={versions}
       currentVersion={currentVersion}
       source={source}
+      workspaceSlug={workspaceSlug}
       readBody={<SegmentedAyahStream blocks={blocks} />}
     />
   )

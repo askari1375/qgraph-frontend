@@ -31,6 +31,7 @@ export function AuthenticatedSegmentationShell({
   versions,
   currentVersion,
   source,
+  workspaceSlug,
   readBody,
 }: {
   isOverview: boolean
@@ -40,6 +41,7 @@ export function AuthenticatedSegmentationShell({
   versions: SegmentationVersion[]
   currentVersion: SegmentationVersion
   source?: "personal" | "featured"
+  workspaceSlug: string
   readBody: ReactNode
 }) {
   const t = useTranslations("segmentation")
@@ -74,6 +76,7 @@ export function AuthenticatedSegmentationShell({
         session={session}
         currentVersion={currentVersion}
         ayahsBySurahNumber={ayahsBySurahNumber}
+        workspaceSlug={workspaceSlug}
       />
     )
   }
@@ -87,6 +90,7 @@ export function AuthenticatedSegmentationShell({
         )}
       >
         <SegmentationVersionsSidebar
+          workspaceSlug={workspaceSlug}
           surahNumber={surahNumber}
           currentVersionPublicId={currentVersion.public_id}
         />
@@ -101,6 +105,7 @@ export function AuthenticatedSegmentationShell({
             <SheetTitle>{t("sidebar.title")}</SheetTitle>
           </SheetHeader>
           <SegmentationVersionsSidebar
+            workspaceSlug={workspaceSlug}
             surahNumber={surahNumber}
             currentVersionPublicId={currentVersion.public_id}
             onNavigate={() => setMobileOpen(false)}
@@ -134,6 +139,7 @@ export function AuthenticatedSegmentationShell({
             currentVersion={currentVersion}
             source={source}
             isAuthenticated
+            workspaceSlug={workspaceSlug}
             readBody={readBody}
             onEnterEdit={session.enter}
           />

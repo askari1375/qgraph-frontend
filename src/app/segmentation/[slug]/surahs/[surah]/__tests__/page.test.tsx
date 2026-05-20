@@ -9,8 +9,11 @@ import type {
 import { renderWithProviders, screen } from "../../../../../../../tests/test-utils"
 
 const resolveWorkspaceServerMock = vi.fn()
+const listWorkspaceVersionsServerMock = vi.fn()
 vi.mock("@/services/segmentation/workspaces.server", () => ({
   resolveWorkspaceServer: (slug: string) => resolveWorkspaceServerMock(slug),
+  listWorkspaceVersionsServer: (slug: string, params: unknown) =>
+    listWorkspaceVersionsServerMock(slug, params),
 }))
 
 const listPublicWorkspaceVersionsMock = vi.fn()
@@ -25,9 +28,12 @@ vi.mock("@/services/quran", () => ({
 }))
 
 const loadSegmentationMock = vi.fn()
+const loadOwnedSegmentationMock = vi.fn()
 vi.mock("@/features/segmentation/lib/load-segmentation", () => ({
   loadSegmentation: (surah: number, versionId: string) =>
     loadSegmentationMock(surah, versionId),
+  loadOwnedSegmentation: (surah: number, versionId: string) =>
+    loadOwnedSegmentationMock(surah, versionId),
 }))
 
 vi.mock("@/components/site-header", () => ({
@@ -102,6 +108,21 @@ vi.mock(
     OverviewModeShell: () => <div data-testid="overview-mode-shell" />,
   })
 )
+vi.mock(
+  "@/features/segmentation/components/authenticated-segmentation-shell",
+  () => ({
+    AuthenticatedSegmentationShell: (props: {
+      workspaceSlug: string
+      currentVersion: { public_id: string }
+    }) => (
+      <div
+        data-testid="authenticated-shell"
+        data-workspace={props.workspaceSlug}
+        data-current={props.currentVersion.public_id}
+      />
+    ),
+  })
+)
 
 const PUBLIC_WORKSPACE: Workspace = {
   id: 1,
@@ -132,8 +153,10 @@ const ACTIVE_VERSION: SegmentationVersion = {
 beforeEach(() => {
   resolveWorkspaceServerMock.mockReset()
   listPublicWorkspaceVersionsMock.mockReset()
+  listWorkspaceVersionsServerMock.mockReset()
   getSurahMock.mockReset()
   loadSegmentationMock.mockReset()
+  loadOwnedSegmentationMock.mockReset()
 })
 
 describe("WorkspaceSurahPage — public read view", () => {
@@ -239,18 +262,55 @@ describe("WorkspaceSurahPage — public read view", () => {
 })
 
 describe("WorkspaceSurahPage — owner access", () => {
-  it("renders the placeholder for owners (Phase 4)", async () => {
+  const OWNED_WORKSPACE = {
+    ...PUBLIC_WORKSPACE,
+    slug: "my-study",
+    title: "My Study",
+    visibility: "private" as const,
+    is_featured: false,
+    is_default: true,
+  }
+
+  it("renders AuthenticatedSegmentationShell threaded with workspaceSlug", async () => {
     resolveWorkspaceServerMock.mockResolvedValue({
-      workspace: {
-        ...PUBLIC_WORKSPACE,
-        slug: "my-study",
-        title: "My Study",
-        visibility: "private",
-        is_featured: false,
-        is_default: true,
-      },
+      workspace: OWNED_WORKSPACE,
       access: "owner",
     })
+    getSurahMock.mockResolvedValue({
+      number: 2,
+      arabic_name: "Baqarah",
+      transliteration: "Al-Baqarah",
+      ayah_count: 286,
+    })
+    listWorkspaceVersionsServerMock.mockResolvedValue([
+      { ...ACTIVE_VERSION, workspace: 42 },
+    ])
+    loadOwnedSegmentationMock.mockResolvedValue({ blocks: [] })
+
+    const element = await WorkspaceSurahPage({
+      params: Promise.resolve({ slug: "my-study", surah: "2" }),
+      searchParams: Promise.resolve({}),
+    })
+    renderWithProviders(element)
+
+    expect(listPublicWorkspaceVersionsMock).not.toHaveBeenCalled()
+    const shell = screen.getByTestId("authenticated-shell")
+    expect(shell).toHaveAttribute("data-workspace", "my-study")
+    expect(shell).toHaveAttribute("data-current", "active-v1")
+  })
+
+  it("renders the New Draft empty state when the workspace has no versions", async () => {
+    resolveWorkspaceServerMock.mockResolvedValue({
+      workspace: OWNED_WORKSPACE,
+      access: "owner",
+    })
+    getSurahMock.mockResolvedValue({
+      number: 2,
+      arabic_name: "Baqarah",
+      transliteration: "Al-Baqarah",
+      ayah_count: 286,
+    })
+    listWorkspaceVersionsServerMock.mockResolvedValue([])
 
     const element = await WorkspaceSurahPage({
       params: Promise.resolve({ slug: "my-study", surah: "2" }),
@@ -259,8 +319,10 @@ describe("WorkspaceSurahPage — owner access", () => {
     renderWithProviders(element)
 
     expect(
-      screen.getByRole("heading", { name: /coming soon|surah 2 · my study/i })
+      screen.getByRole("heading", { name: /nothing yet in my study/i })
     ).toBeInTheDocument()
-    expect(listPublicWorkspaceVersionsMock).not.toHaveBeenCalled()
+    const newDraft = screen.getByRole("button", { name: /new draft/i })
+    expect(newDraft).toBeDisabled()
+    expect(loadOwnedSegmentationMock).not.toHaveBeenCalled()
   })
 })

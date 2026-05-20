@@ -49,9 +49,12 @@ import type { SegmentationVersion } from "@/services/segmentation"
 import { useActivateSegmentationVersion } from "../hooks/use-activate-segmentation-version"
 import { useDeleteVersion } from "../hooks/use-delete-version"
 import { useFeaturedActiveVersionForSurah } from "../hooks/use-featured-active-version"
-import { MY_VERSIONS_QUERY_KEY, useMyVersions } from "../hooks/use-my-versions"
 import { useRenameVersion } from "../hooks/use-rename-version"
 import { useSetVersionStatus } from "../hooks/use-set-version-status"
+import {
+  useWorkspaceVersions,
+  workspaceVersionsQueryKey,
+} from "../hooks/use-workspace-versions"
 
 const RECENT_CAP = 10
 
@@ -64,12 +67,14 @@ function statusOf(version: SegmentationVersion): RowKind {
 }
 
 type SidebarProps = {
+  workspaceSlug: string
   surahNumber: number
   currentVersionPublicId: string
   onNavigate?: () => void
 }
 
 export function SegmentationVersionsSidebar({
+  workspaceSlug,
   surahNumber,
   currentVersionPublicId,
   onNavigate,
@@ -80,7 +85,8 @@ export function SegmentationVersionsSidebar({
   const searchParams = useSearchParams()
   const queryClient = useQueryClient()
 
-  const { data, isLoading, isError } = useMyVersions({
+  const { data, isLoading, isError } = useWorkspaceVersions({
+    workspaceSlug,
     surahNumber,
     enabled: true,
   })
@@ -118,7 +124,9 @@ export function SegmentationVersionsSidebar({
   }
 
   const refreshAfter = () => {
-    queryClient.invalidateQueries({ queryKey: MY_VERSIONS_QUERY_KEY })
+    queryClient.invalidateQueries({
+      queryKey: workspaceVersionsQueryKey(workspaceSlug, surahNumber),
+    })
     router.refresh()
   }
 

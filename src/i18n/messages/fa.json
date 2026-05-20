@@ -210,7 +210,11 @@
       "splitHere": "تقسیم پس از این آیه",
       "mergeWithNeighbor": "ادغام با بخش بعدی",
       "titlePlaceholder": "بخش بدون عنوان",
-      "summaryPlaceholder": "خلاصه‌ای اضافه کنید"
+      "summaryPlaceholder": "خلاصه‌ای اضافه کنید",
+      "emptyTitle": "در {workspace} هنوز چیزی نیست.",
+      "emptyBody": "برای ساخت اولین بخش‌بندی این سوره، یک پیش‌نویس جدید آغاز کنید.",
+      "newDraft": "پیش‌نویس جدید",
+      "newDraftHint": "به‌زودی: انتخاب منبع برای پیش‌نویس جدید."
     },
     "empty": {
       "title": "هنوز بخش‌بندی‌ای وجود ندارد.",
@@ -270,6 +274,10 @@
       "pickerKicker": "سوره‌ها · {workspace}",
       "pickerTitle": "برای خواندن، یک سوره انتخاب کنید.",
       "pickerSubtitle": "فقط سوره‌هایی که در این فضای کاری بخش‌بندی فعال دارند نمایش داده می‌شوند.",
+      "ownerPickerKicker": "سوره‌ها · {workspace}",
+      "ownerPickerTitle": "سوره‌ای برای خواندن یا ویرایش انتخاب کنید.",
+      "ownerPickerSubtitle": "سوره‌های نشان‌دار در این فضای کاری نسخه دارند.",
+      "hasVersionBadge": "در فضای کاری",
       "emptyPickerTitle": "هنوز بخش‌بندی‌ای ثبت نشده است.",
       "emptyPickerBody": "این فضای کاری برای هیچ سوره‌ای بخش‌بندی فعال ندارد.",
       "backToSurahs": "← همه‌ی سوره‌ها",

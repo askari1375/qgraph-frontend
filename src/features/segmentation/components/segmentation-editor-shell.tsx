@@ -8,13 +8,13 @@ import toast from "react-hot-toast"
 import { Button } from "@/components/ui/button"
 import type { Ayah } from "@/services/quran"
 import type {
-  SavePersonalSnapshotPayload,
   SegmentationVersion,
+  WorkspaceSnapshotPayload,
 } from "@/services/segmentation"
 
 import type { EditorSession } from "../hooks/use-editor-session"
-import { MY_VERSIONS_QUERY_KEY } from "../hooks/use-my-versions"
-import { useSavePersonalSnapshot } from "../hooks/use-save-personal-snapshot"
+import { useSaveWorkspaceSnapshot } from "../hooks/use-save-workspace-snapshot"
+import { workspaceVersionsQueryKey } from "../hooks/use-workspace-versions"
 import { autoDraftTitle } from "../lib/auto-draft-title"
 
 import { SegmentationEditor } from "./segmentation-editor"
@@ -23,10 +23,12 @@ export function SegmentationEditorShell({
   session,
   currentVersion,
   ayahsBySurahNumber,
+  workspaceSlug,
 }: {
   session: EditorSession
   currentVersion: SegmentationVersion
   ayahsBySurahNumber: Map<number, Ayah>
+  workspaceSlug: string
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -34,11 +36,11 @@ export function SegmentationEditorShell({
   const t = useTranslations("segmentation.toolbar")
   const queryClient = useQueryClient()
 
-  const saveMutation = useSavePersonalSnapshot()
+  const saveMutation = useSaveWorkspaceSnapshot(workspaceSlug)
 
   const handleSave = () => {
     if (!session.isDirty || saveMutation.isPending) return
-    const payload: SavePersonalSnapshotPayload = {
+    const payload: WorkspaceSnapshotPayload = {
       base_version_public_id: currentVersion.public_id,
       title: autoDraftTitle({
         prefix: t("draftTitleAutoPrefix"),
@@ -57,7 +59,12 @@ export function SegmentationEditorShell({
       onSuccess: (saved) => {
         toast.success(t("savedDraftToast"))
         session.discard()
-        queryClient.invalidateQueries({ queryKey: MY_VERSIONS_QUERY_KEY })
+        queryClient.invalidateQueries({
+          queryKey: workspaceVersionsQueryKey(
+            workspaceSlug,
+            currentVersion.surah_number
+          ),
+        })
         router.replace(`${pathname}?v=${saved.public_id}`)
         router.refresh()
       },

@@ -9,8 +9,11 @@ import toast from "react-hot-toast"
 import type { SegmentationVersion } from "@/services/segmentation"
 
 import { useActivateSegmentationVersion } from "../hooks/use-activate-segmentation-version"
-import { MY_VERSIONS_QUERY_KEY, useMyVersions } from "../hooks/use-my-versions"
 import { useSetVersionStatus } from "../hooks/use-set-version-status"
+import {
+  useWorkspaceVersions,
+  workspaceVersionsQueryKey,
+} from "../hooks/use-workspace-versions"
 import { VIEW_READER } from "../lib/view-param"
 
 import { SegmentationToolbar } from "./segmentation-toolbar"
@@ -20,6 +23,7 @@ export function SegmentationReaderShell({
   currentVersion,
   source,
   isAuthenticated,
+  workspaceSlug,
   readBody,
   onEnterEdit,
 }: {
@@ -27,6 +31,7 @@ export function SegmentationReaderShell({
   currentVersion: SegmentationVersion
   source?: "personal" | "featured"
   isAuthenticated: boolean
+  workspaceSlug: string
   readBody: ReactNode
   onEnterEdit?: () => void
 }) {
@@ -37,7 +42,8 @@ export function SegmentationReaderShell({
   const activateMutation = useActivateSegmentationVersion()
   const setStatusMutation = useSetVersionStatus()
 
-  const myVersionsQuery = useMyVersions({
+  const myVersionsQuery = useWorkspaceVersions({
+    workspaceSlug,
     surahNumber: currentVersion.surah_number,
     enabled: isAuthenticated,
   })
@@ -62,7 +68,12 @@ export function SegmentationReaderShell({
     activateMutation.mutate(currentVersion.public_id, {
       onSuccess: () => {
         toast.success(t("activatedToast"))
-        queryClient.invalidateQueries({ queryKey: MY_VERSIONS_QUERY_KEY })
+        queryClient.invalidateQueries({
+          queryKey: workspaceVersionsQueryKey(
+            workspaceSlug,
+            currentVersion.surah_number
+          ),
+        })
         router.refresh()
       },
       onError: () => {
@@ -78,7 +89,12 @@ export function SegmentationReaderShell({
       {
         onSuccess: () => {
           toast.success(t("featuredAsDefaultToast"))
-          queryClient.invalidateQueries({ queryKey: MY_VERSIONS_QUERY_KEY })
+          queryClient.invalidateQueries({
+          queryKey: workspaceVersionsQueryKey(
+            workspaceSlug,
+            currentVersion.surah_number
+          ),
+        })
           router.refresh()
         },
         onError: () => {

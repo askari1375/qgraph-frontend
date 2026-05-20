@@ -15,12 +15,15 @@ import {
   SURAH_TAWBAH_NUMBER,
 } from "@/features/quran/lib/constants"
 import { parseSurahNumber } from "@/features/quran/lib/parse"
+import { AuthenticatedSegmentationShell } from "@/features/segmentation/components/authenticated-segmentation-shell"
 import { OverviewModeShell } from "@/features/segmentation/components/overview-mode-shell"
 import { SegmentationToolbar } from "@/features/segmentation/components/segmentation-toolbar"
 import { SegmentedAyahStream } from "@/features/segmentation/components/segmented-ayah-stream"
 import { WorkspaceNotFound } from "@/features/segmentation/components/workspace-not-found"
-import { WorkspacePlaceholder } from "@/features/segmentation/components/workspace-placeholder"
-import { loadSegmentation } from "@/features/segmentation/lib/load-segmentation"
+import {
+  loadOwnedSegmentation,
+  loadSegmentation,
+} from "@/features/segmentation/lib/load-segmentation"
 import {
   parseView,
   VIEW_OVERVIEW,
@@ -30,7 +33,10 @@ import {
   listPublicWorkspaceVersions,
   type SegmentationVersion,
 } from "@/services/segmentation"
-import { resolveWorkspaceServer } from "@/services/segmentation/workspaces.server"
+import {
+  listWorkspaceVersionsServer,
+  resolveWorkspaceServer,
+} from "@/services/segmentation/workspaces.server"
 
 type Params = Promise<{ slug: string; surah: string }>
 type Search = Promise<{ v?: string; view?: string }>
@@ -98,20 +104,13 @@ export default async function WorkspaceSurahPage({
   }
 
   if (resolved.access === "owner") {
-    const tPlaceholder = await getTranslations("segmentation.placeholder")
-    return (
-      <>
-        <SiteHeader />
-        <WorkspacePlaceholder
-          title={tPlaceholder("surahTitle", {
-            workspace: resolved.workspace.title,
-            number: surahNumber,
-          })}
-          body={tPlaceholder("surahBody")}
-        />
-        <SiteFooter />
-      </>
-    )
+    return renderOwnerSurahPage({
+      slug: resolved.workspace.slug,
+      workspaceTitle: resolved.workspace.title,
+      surahNumber,
+      requestedVersionId: v,
+      rawView,
+    })
   }
 
   const view = parseView(rawView)
@@ -190,6 +189,108 @@ export default async function WorkspaceSurahPage({
               </p>
               <Button variant="outline" asChild>
                 <Link href={surahsBasePath}>{t("backToSurahs")}</Link>
+              </Button>
+            </section>
+          )}
+        </article>
+      </main>
+      <SiteFooter />
+    </>
+  )
+}
+
+async function renderOwnerSurahPage({
+  slug,
+  workspaceTitle,
+  surahNumber,
+  requestedVersionId,
+  rawView,
+}: {
+  slug: string
+  workspaceTitle: string
+  surahNumber: number
+  requestedVersionId: string | undefined
+  rawView: string | undefined
+}) {
+  const view = parseView(rawView)
+  const isOverview = view === VIEW_OVERVIEW
+
+  const [data, t, tEditor, versions] = await Promise.all([
+    getSurah(surahNumber),
+    getTranslations("segmentation.workspaceReader"),
+    getTranslations("segmentation.editor"),
+    listWorkspaceVersionsServer(slug, {
+      surah_number: surahNumber,
+      ordering: "-updated_at",
+    }),
+  ])
+
+  const active = versions.find((v) => v.status === "active") ?? null
+  const drafts = versions.filter((v) => v.status === "draft")
+  const requested = requestedVersionId
+    ? versions.find((v) => v.public_id === requestedVersionId)
+    : undefined
+  const currentVersion = requested ?? active ?? drafts[0] ?? null
+
+  const result = currentVersion
+    ? await loadOwnedSegmentation(surahNumber, currentVersion.public_id)
+    : null
+
+  const showBismillah =
+    data.number !== SURAH_FATIHA_NUMBER && data.number !== SURAH_TAWBAH_NUMBER
+  const surahsBasePath = `/segmentation/${slug}/surahs`
+  const containerWidth = isOverview ? "max-w-6xl" : "max-w-3xl"
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="flex-1">
+        <article
+          aria-labelledby={`surah-${data.number}-name`}
+          className={`mx-auto ${containerWidth} px-6 pb-20`}
+        >
+          <Link
+            href={surahsBasePath}
+            aria-label={t("backToSurahsAria")}
+            className="group mt-6 inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.22em] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm"
+          >
+            <ArrowLeft
+              aria-hidden
+              className="size-3 transition-transform group-hover:-translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:translate-x-0.5"
+            />
+            {t("backToSurahs")}
+          </Link>
+          <SurahHeader surah={data} i18nNamespace="segmentation.reader" />
+          {showBismillah ? <Bismillah /> : null}
+
+          {currentVersion && result ? (
+            <AuthenticatedSegmentationShell
+              isOverview={isOverview}
+              blocks={result.blocks}
+              surahNumber={data.number}
+              surahAyahCount={data.ayah_count ?? null}
+              versions={versions}
+              currentVersion={currentVersion}
+              source="personal"
+              workspaceSlug={slug}
+              readBody={<SegmentedAyahStream blocks={result.blocks} />}
+            />
+          ) : (
+            <section className="mx-auto flex max-w-md flex-col items-center gap-6 py-16 text-center">
+              <BrandOrnament className="size-4 text-muted-foreground/70" />
+              <h2 className="text-xl font-semibold tracking-tight md:text-2xl">
+                {tEditor("emptyTitle", { workspace: workspaceTitle })}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {tEditor("emptyBody")}
+              </p>
+              <Button
+                type="button"
+                variant="default"
+                disabled
+                title={tEditor("newDraftHint")}
+              >
+                {tEditor("newDraft")}
               </Button>
             </section>
           )}

@@ -6,15 +6,29 @@ import { SiteHeader } from "@/components/site-header"
 import { Separator } from "@/components/ui/separator"
 import { SURAH_COUNT } from "@/features/quran/lib/constants"
 import { WorkspaceNotFound } from "@/features/segmentation/components/workspace-not-found"
-import { WorkspacePlaceholder } from "@/features/segmentation/components/workspace-placeholder"
 import { WorkspaceSurahPicker } from "@/features/segmentation/components/workspace-surah-picker"
 import { listSurahs, type Surah } from "@/services/quran"
 import { listPublicWorkspaceVersions } from "@/services/segmentation"
-import { resolveWorkspaceServer } from "@/services/segmentation/workspaces.server"
+import {
+  listWorkspaceVersionsServer,
+  resolveWorkspaceServer,
+} from "@/services/segmentation/workspaces.server"
 
 type Params = Promise<{ slug: string }>
 
-async function loadActiveSurahsForWorkspace(slug: string): Promise<Surah[]> {
+type PickerData = {
+  surahs: Surah[]
+  markedSurahNumbers?: ReadonlySet<number>
+  kicker: string
+  title: string
+  subtitle: string
+}
+
+async function loadPublicPicker(
+  slug: string,
+  workspaceTitle: string
+): Promise<PickerData> {
+  const t = await getTranslations("segmentation.workspaceReader")
   const [versionsPage, surahsPage] = await Promise.all([
     listPublicWorkspaceVersions(slug, {
       status: "active",
@@ -23,12 +37,37 @@ async function loadActiveSurahsForWorkspace(slug: string): Promise<Surah[]> {
     }),
     listSurahs({ page_size: SURAH_COUNT, ordering: "number" }),
   ])
-
   const activeSurahNumbers = new Set(
     versionsPage.results.map((v) => v.surah_number)
   )
+  const surahs = surahsPage.results.filter((s) =>
+    activeSurahNumbers.has(s.number)
+  )
+  return {
+    surahs,
+    kicker: t("pickerKicker", { workspace: workspaceTitle }),
+    title: t("pickerTitle"),
+    subtitle: t("pickerSubtitle"),
+  }
+}
 
-  return surahsPage.results.filter((s) => activeSurahNumbers.has(s.number))
+async function loadOwnerPicker(
+  slug: string,
+  workspaceTitle: string
+): Promise<PickerData> {
+  const t = await getTranslations("segmentation.workspaceReader")
+  const [versions, surahsPage] = await Promise.all([
+    listWorkspaceVersionsServer(slug, { page_size: 200 }),
+    listSurahs({ page_size: SURAH_COUNT, ordering: "number" }),
+  ])
+  const markedSurahNumbers = new Set(versions.map((v) => v.surah_number))
+  return {
+    surahs: surahsPage.results,
+    markedSurahNumbers,
+    kicker: t("ownerPickerKicker", { workspace: workspaceTitle }),
+    title: t("ownerPickerTitle"),
+    subtitle: t("ownerPickerSubtitle"),
+  }
 }
 
 export default async function WorkspaceSurahsPage({
@@ -49,26 +88,10 @@ export default async function WorkspaceSurahsPage({
     )
   }
 
-  if (resolved.access === "owner") {
-    const tPlaceholder = await getTranslations("segmentation.placeholder")
-    return (
-      <>
-        <SiteHeader />
-        <WorkspacePlaceholder
-          title={tPlaceholder("surahsTitle", {
-            workspace: resolved.workspace.title,
-          })}
-          body={tPlaceholder("surahsBody")}
-        />
-        <SiteFooter />
-      </>
-    )
-  }
-
-  const [t, surahs] = await Promise.all([
-    getTranslations("segmentation.workspaceReader"),
-    loadActiveSurahsForWorkspace(resolved.workspace.slug),
-  ])
+  const data =
+    resolved.access === "owner"
+      ? await loadOwnerPicker(resolved.workspace.slug, resolved.workspace.title)
+      : await loadPublicPicker(resolved.workspace.slug, resolved.workspace.title)
 
   return (
     <>
@@ -77,24 +100,23 @@ export default async function WorkspaceSurahsPage({
         <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 pt-20 pb-10 text-center md:pt-28">
           <span className="inline-flex items-center gap-3 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
             <BrandOrnament className="size-2.5 opacity-70" />
-            <span>
-              {t("pickerKicker", { workspace: resolved.workspace.title })}
-            </span>
+            <span>{data.kicker}</span>
             <BrandOrnament className="size-2.5 opacity-70" />
           </span>
           <h1 className="text-balance text-3xl font-semibold leading-[1.1] tracking-tight md:text-4xl">
-            {t("pickerTitle")}
+            {data.title}
           </h1>
           <p className="max-w-md text-balance text-sm text-muted-foreground md:text-base">
-            {t("pickerSubtitle")}
+            {data.subtitle}
           </p>
           <Separator className="mt-2 w-12 opacity-60" />
         </section>
 
         <section className="mx-auto max-w-3xl px-2 pb-24 md:px-6">
           <WorkspaceSurahPicker
-            surahs={surahs}
+            surahs={data.surahs}
             basePath={`/segmentation/${resolved.workspace.slug}/surahs`}
+            markedSurahNumbers={data.markedSurahNumbers}
           />
         </section>
       </main>

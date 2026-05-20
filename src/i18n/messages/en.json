@@ -210,7 +210,11 @@
       "splitHere": "Split after this ayah",
       "mergeWithNeighbor": "Merge with next segment",
       "titlePlaceholder": "Untitled segment",
-      "summaryPlaceholder": "Add a summary"
+      "summaryPlaceholder": "Add a summary",
+      "emptyTitle": "Nothing yet in {workspace}.",
+      "emptyBody": "Start a new draft to build the first segmentation for this surah.",
+      "newDraft": "New draft",
+      "newDraftHint": "Coming next: choose a source for the new draft."
     },
     "empty": {
       "title": "No segmentation yet.",
@@ -270,6 +274,10 @@
       "pickerKicker": "Surahs · {workspace}",
       "pickerTitle": "Pick a surah to read.",
       "pickerSubtitle": "Only surahs with an active segmentation in this workspace are shown.",
+      "ownerPickerKicker": "Surahs · {workspace}",
+      "ownerPickerTitle": "Pick a surah to read or edit.",
+      "ownerPickerSubtitle": "Marked surahs already have a version in this workspace.",
+      "hasVersionBadge": "In workspace",
       "emptyPickerTitle": "No segmentations yet.",
       "emptyPickerBody": "This workspace doesn't have an active segmentation for any surah.",
       "backToSurahs": "← All surahs",
