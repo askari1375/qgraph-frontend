@@ -16,19 +16,23 @@ import {
 } from "@/features/quran/lib/constants"
 import { parseSurahNumber } from "@/features/quran/lib/parse"
 import { AuthenticatedSegmentationShell } from "@/features/segmentation/components/authenticated-segmentation-shell"
+import { NewDraftEditor } from "@/features/segmentation/components/new-draft-editor"
+import { NewDraftLauncher } from "@/features/segmentation/components/new-draft-launcher"
 import { OverviewModeShell } from "@/features/segmentation/components/overview-mode-shell"
 import { SegmentationToolbar } from "@/features/segmentation/components/segmentation-toolbar"
 import { SegmentedAyahStream } from "@/features/segmentation/components/segmented-ayah-stream"
 import { WorkspaceNotFound } from "@/features/segmentation/components/workspace-not-found"
+import type { SegmentBlock } from "@/features/segmentation/lib/group-segments"
 import {
   loadOwnedSegmentation,
   loadSegmentation,
+  loadSourceSegmentation,
 } from "@/features/segmentation/lib/load-segmentation"
 import {
   parseView,
   VIEW_OVERVIEW,
 } from "@/features/segmentation/lib/view-param"
-import { getSurah } from "@/services/quran"
+import { getAllSurahAyahs, getSurah, type Ayah } from "@/services/quran"
 import {
   listPublicWorkspaceVersions,
   type SegmentationVersion,
@@ -39,7 +43,12 @@ import {
 } from "@/services/segmentation/workspaces.server"
 
 type Params = Promise<{ slug: string; surah: string }>
-type Search = Promise<{ v?: string; view?: string }>
+type Search = Promise<{
+  v?: string
+  view?: string
+  new?: string
+  source?: string
+}>
 
 function pickCurrentVersion(
   versions: SegmentationVersion[],
@@ -88,7 +97,7 @@ export default async function WorkspaceSurahPage({
   searchParams: Search
 }) {
   const { slug, surah } = await params
-  const { v, view: rawView } = await searchParams
+  const { v, view: rawView, new: newParam, source } = await searchParams
   const surahNumber = parseSurahNumber(surah)
   if (surahNumber === null) notFound()
 
@@ -104,6 +113,20 @@ export default async function WorkspaceSurahPage({
   }
 
   if (resolved.access === "owner") {
+    if (newParam === "scratch") {
+      return renderNewDraftPage({
+        slug: resolved.workspace.slug,
+        surahNumber,
+        sourcePublicId: null,
+      })
+    }
+    if (source) {
+      return renderNewDraftPage({
+        slug: resolved.workspace.slug,
+        surahNumber,
+        sourcePublicId: source,
+      })
+    }
     return renderOwnerSurahPage({
       slug: resolved.workspace.slug,
       workspaceTitle: resolved.workspace.title,
@@ -284,16 +307,63 @@ async function renderOwnerSurahPage({
               <p className="text-sm text-muted-foreground">
                 {tEditor("emptyBody")}
               </p>
-              <Button
-                type="button"
-                variant="default"
-                disabled
-                title={tEditor("newDraftHint")}
-              >
-                {tEditor("newDraft")}
-              </Button>
+              <NewDraftLauncher
+                workspaceSlug={slug}
+                surahNumber={data.number}
+              />
             </section>
           )}
+        </article>
+      </main>
+      <SiteFooter />
+    </>
+  )
+}
+
+async function renderNewDraftPage({
+  slug,
+  surahNumber,
+  sourcePublicId,
+}: {
+  slug: string
+  surahNumber: number
+  sourcePublicId: string | null
+}) {
+  const surah = await getSurah(surahNumber)
+  const ayahCount = surah.ayah_count ?? 0
+
+  let initialBlocks: SegmentBlock[] = []
+  let ayahs: Ayah[] = []
+  if (sourcePublicId) {
+    const [loaded, ayahList] = await Promise.all([
+      loadSourceSegmentation(surahNumber, sourcePublicId),
+      getAllSurahAyahs(surahNumber),
+    ])
+    if (loaded) initialBlocks = loaded.blocks
+    ayahs = ayahList
+  } else {
+    ayahs = await getAllSurahAyahs(surahNumber)
+  }
+
+  const surahsBasePath = `/segmentation/${slug}/surahs`
+  return (
+    <>
+      <SiteHeader />
+      <main className="flex-1">
+        <article
+          aria-labelledby={`surah-${surah.number}-name`}
+          className="mx-auto max-w-3xl px-6 pb-20"
+        >
+          <SurahHeader surah={surah} i18nNamespace="segmentation.reader" />
+          <NewDraftEditor
+            workspaceSlug={slug}
+            surahNumber={surah.number}
+            surahAyahCount={ayahCount}
+            ayahs={ayahs}
+            initialBlocks={initialBlocks}
+            sourcePublicId={sourcePublicId}
+            backHref={surahsBasePath}
+          />
         </article>
       </main>
       <SiteFooter />

@@ -56,6 +56,8 @@ import {
   workspaceVersionsQueryKey,
 } from "../hooks/use-workspace-versions"
 
+import { NewDraftLauncher } from "./new-draft-launcher"
+
 const RECENT_CAP = 10
 
 type RowKind = "active" | "draft" | "archived"
@@ -214,11 +216,18 @@ export function SegmentationVersionsSidebar({
         <h2 className="text-sm font-medium text-foreground">
           {t("sidebar.title")}
         </h2>
-        {live.length > 0 ? (
-          <span className="text-xs text-muted-foreground">
-            {live.length}
-          </span>
-        ) : null}
+        <div className="flex items-center gap-1">
+          {live.length > 0 ? (
+            <span className="text-xs text-muted-foreground">
+              {live.length}
+            </span>
+          ) : null}
+          <NewDraftLauncher
+            workspaceSlug={workspaceSlug}
+            surahNumber={surahNumber}
+            triggerVariant="compact"
+          />
+        </div>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">

@@ -25,16 +25,22 @@ vi.mock("@/services/segmentation", () => ({
 const getSurahMock = vi.fn()
 vi.mock("@/services/quran", () => ({
   getSurah: (number: number) => getSurahMock(number),
+  getAllSurahAyahs: (number: number) => getAllSurahAyahsMock(number),
 }))
 
 const loadSegmentationMock = vi.fn()
 const loadOwnedSegmentationMock = vi.fn()
+const loadSourceSegmentationMock = vi.fn()
 vi.mock("@/features/segmentation/lib/load-segmentation", () => ({
   loadSegmentation: (surah: number, versionId: string) =>
     loadSegmentationMock(surah, versionId),
   loadOwnedSegmentation: (surah: number, versionId: string) =>
     loadOwnedSegmentationMock(surah, versionId),
+  loadSourceSegmentation: (surah: number, sourceId: string) =>
+    loadSourceSegmentationMock(surah, sourceId),
 }))
+
+const getAllSurahAyahsMock = vi.fn()
 
 vi.mock("@/components/site-header", () => ({
   SiteHeader: () => <div data-testid="site-header" />,
@@ -123,6 +129,38 @@ vi.mock(
     ),
   })
 )
+vi.mock("@/features/segmentation/components/new-draft-editor", () => ({
+  NewDraftEditor: (props: {
+    workspaceSlug: string
+    surahNumber: number
+    sourcePublicId: string | null
+    initialBlocks: unknown[]
+  }) => (
+    <div
+      data-testid="new-draft-editor"
+      data-workspace={props.workspaceSlug}
+      data-surah={props.surahNumber}
+      data-source={props.sourcePublicId ?? ""}
+      data-blocks={props.initialBlocks.length}
+    />
+  ),
+}))
+vi.mock("@/features/segmentation/components/new-draft-launcher", () => ({
+  NewDraftLauncher: (props: {
+    workspaceSlug: string
+    surahNumber: number
+    triggerVariant?: string
+  }) => (
+    <button
+      data-testid="new-draft-launcher"
+      data-workspace={props.workspaceSlug}
+      data-surah={props.surahNumber}
+      data-variant={props.triggerVariant ?? "primary"}
+    >
+      new draft
+    </button>
+  ),
+}))
 
 const PUBLIC_WORKSPACE: Workspace = {
   id: 1,
@@ -155,8 +193,10 @@ beforeEach(() => {
   listPublicWorkspaceVersionsMock.mockReset()
   listWorkspaceVersionsServerMock.mockReset()
   getSurahMock.mockReset()
+  getAllSurahAyahsMock.mockReset()
   loadSegmentationMock.mockReset()
   loadOwnedSegmentationMock.mockReset()
+  loadSourceSegmentationMock.mockReset()
 })
 
 describe("WorkspaceSurahPage — public read view", () => {
@@ -321,8 +361,65 @@ describe("WorkspaceSurahPage — owner access", () => {
     expect(
       screen.getByRole("heading", { name: /nothing yet in my study/i })
     ).toBeInTheDocument()
-    const newDraft = screen.getByRole("button", { name: /new draft/i })
-    expect(newDraft).toBeDisabled()
+    const launcher = screen.getByTestId("new-draft-launcher")
+    expect(launcher).toHaveAttribute("data-workspace", "my-study")
+    expect(launcher).toHaveAttribute("data-surah", "2")
     expect(loadOwnedSegmentationMock).not.toHaveBeenCalled()
+  })
+
+  it("renders NewDraftEditor on ?new=scratch with empty initial blocks", async () => {
+    resolveWorkspaceServerMock.mockResolvedValue({
+      workspace: OWNED_WORKSPACE,
+      access: "owner",
+    })
+    getSurahMock.mockResolvedValue({
+      number: 2,
+      arabic_name: "Baqarah",
+      transliteration: "Al-Baqarah",
+      ayah_count: 286,
+    })
+    getAllSurahAyahsMock.mockResolvedValue([])
+
+    const element = await WorkspaceSurahPage({
+      params: Promise.resolve({ slug: "my-study", surah: "2" }),
+      searchParams: Promise.resolve({ new: "scratch" }),
+    })
+    renderWithProviders(element)
+
+    const editor = screen.getByTestId("new-draft-editor")
+    expect(editor).toHaveAttribute("data-workspace", "my-study")
+    expect(editor).toHaveAttribute("data-surah", "2")
+    expect(editor).toHaveAttribute("data-source", "")
+    expect(editor).toHaveAttribute("data-blocks", "0")
+    expect(listWorkspaceVersionsServerMock).not.toHaveBeenCalled()
+    expect(loadSourceSegmentationMock).not.toHaveBeenCalled()
+  })
+
+  it("renders NewDraftEditor on ?source=ID seeded from the source's blocks", async () => {
+    resolveWorkspaceServerMock.mockResolvedValue({
+      workspace: OWNED_WORKSPACE,
+      access: "owner",
+    })
+    getSurahMock.mockResolvedValue({
+      number: 2,
+      arabic_name: "Baqarah",
+      transliteration: "Al-Baqarah",
+      ayah_count: 286,
+    })
+    getAllSurahAyahsMock.mockResolvedValue([])
+    loadSourceSegmentationMock.mockResolvedValue({
+      blocks: [{ kind: "segment", segment: {}, ayahs: [] }],
+    })
+
+    const element = await WorkspaceSurahPage({
+      params: Promise.resolve({ slug: "my-study", surah: "2" }),
+      searchParams: Promise.resolve({ source: "src-uuid" }),
+    })
+    renderWithProviders(element)
+
+    const editor = screen.getByTestId("new-draft-editor")
+    expect(editor).toHaveAttribute("data-source", "src-uuid")
+    expect(editor).toHaveAttribute("data-blocks", "1")
+    expect(loadSourceSegmentationMock).toHaveBeenCalledWith(2, "src-uuid")
   })
 })
