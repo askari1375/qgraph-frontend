@@ -262,6 +262,27 @@
         "cancel": "انصراف",
         "deletedToast": "برچسب حذف شد.",
         "deleteFailedToast": "حذف برچسب ممکن نشد. دوباره تلاش کنید."
+      },
+      "import": {
+        "trigger": "ورود برچسب‌ها",
+        "dialogTitle": "ورود برچسب از فضای کاری دیگر",
+        "dialogSubtitle": "یک فضای کاری منبع و برچسب‌هایی که می‌خواهید کپی شوند را انتخاب کنید. برچسب‌های واردشده به برچسب‌های معمولی این فضای کاری تبدیل می‌شوند.",
+        "workspacePickerLabel": "فضای کاری منبع",
+        "workspacePickerPlaceholder": "یک فضای کاری انتخاب کنید",
+        "sourceWorkspaceLoading": "بارگذاری فضاهای کاری…",
+        "sourceWorkspaceEmpty": "فضای کاری دیگری در دسترس نیست.",
+        "sourceTagsLoading": "بارگذاری برچسب‌ها…",
+        "sourceTagsEmpty": "این فضای کاری برچسبی برای وارد کردن ندارد.",
+        "selectAll": "انتخاب همه",
+        "clearSelection": "پاک‌کردن",
+        "submit": "ورود {count, plural, one {۱ برچسب} other {# برچسب}}",
+        "cancel": "انصراف",
+        "noneSelected": "حداقل یک برچسب برای ورود انتخاب کنید.",
+        "resultCreated": "{count, plural, one {۱ برچسب وارد شد.} other {# برچسب وارد شد.}}",
+        "resultSkipped": "{count, plural, one {۱ مورد رد شد (تکراری).} other {# مورد رد شد (تکراری).}}",
+        "resultErrors": "{count, plural, one {۱ مورد ناموفق.} other {# مورد ناموفق.}}",
+        "resultEmpty": "چیزی وارد نشد.",
+        "resultFailedToast": "ورود برچسب‌ها ممکن نشد. دوباره تلاش کنید."
       }
     },
     "newDraft": {

@@ -262,6 +262,27 @@
         "cancel": "Cancel",
         "deletedToast": "Tag deleted.",
         "deleteFailedToast": "Couldn't delete the tag. Try again."
+      },
+      "import": {
+        "trigger": "Import tags",
+        "dialogTitle": "Import tags from another workspace",
+        "dialogSubtitle": "Pick a source workspace and the tags to copy. Imported tags become regular tags in this workspace.",
+        "workspacePickerLabel": "Source workspace",
+        "workspacePickerPlaceholder": "Pick a workspace",
+        "sourceWorkspaceLoading": "Loading workspaces…",
+        "sourceWorkspaceEmpty": "No other accessible workspaces.",
+        "sourceTagsLoading": "Loading tags…",
+        "sourceTagsEmpty": "This workspace has no tags to import.",
+        "selectAll": "Select all",
+        "clearSelection": "Clear",
+        "submit": "Import {count, plural, one {1 tag} other {# tags}}",
+        "cancel": "Cancel",
+        "noneSelected": "Pick at least one tag to import.",
+        "resultCreated": "{count, plural, one {Imported 1 tag.} other {Imported # tags.}}",
+        "resultSkipped": "{count, plural, one {1 skipped (duplicate).} other {# skipped (duplicate).}}",
+        "resultErrors": "{count, plural, one {1 failed.} other {# failed.}}",
+        "resultEmpty": "Nothing was imported.",
+        "resultFailedToast": "Couldn't import tags. Try again."
       }
     },
     "newDraft": {

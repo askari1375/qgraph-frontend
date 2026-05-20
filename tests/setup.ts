@@ -7,6 +7,21 @@ import enMessages from "@/i18n/messages/en.json"
 
 import { server } from "./msw/server"
 
+// JSDOM lacks PointerEvent capture APIs and scrollIntoView, which Radix
+// primitives (Select, DropdownMenu, …) call during user interactions.
+// Stub them so tests can drive these components with user-event.
+if (typeof Element !== "undefined") {
+  if (!Element.prototype.hasPointerCapture) {
+    Element.prototype.hasPointerCapture = () => false
+  }
+  if (!Element.prototype.releasePointerCapture) {
+    Element.prototype.releasePointerCapture = () => undefined
+  }
+  if (!Element.prototype.scrollIntoView) {
+    Element.prototype.scrollIntoView = () => undefined
+  }
+}
+
 vi.mock("next-intl/server", async () => {
   const { createTranslator } =
     await vi.importActual<typeof import("next-intl")>("next-intl")

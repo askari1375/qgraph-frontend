@@ -172,8 +172,11 @@ export default async function SegmentationReaderPage({
     currentVersion = pickCurrentVersion(versions, v)
   }
 
-  const containerWidth =
-    user || isOverview ? "max-w-6xl" : "max-w-3xl"
+  const containerWidth = isOverview
+    ? user
+      ? "max-w-7xl"
+      : "max-w-6xl"
+    : "max-w-3xl"
 
   return (
     <>

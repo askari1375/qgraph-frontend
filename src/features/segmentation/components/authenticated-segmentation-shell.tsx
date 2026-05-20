@@ -82,25 +82,78 @@ export function AuthenticatedSegmentationShell({
   }
 
   return (
-    <div className="lg:flex lg:items-start lg:gap-6">
-      <aside
+    <>
+      <div
         className={cn(
-          "hidden lg:block lg:w-64 lg:shrink-0",
-          "sticky top-4 max-h-[calc(100vh-2rem)] rounded-xl border border-border/40 bg-card/40"
+          "mx-auto mb-3 flex max-w-2xl items-center",
+          isOverview ? "lg:hidden" : "xl:hidden"
         )}
       >
-        <SegmentationVersionsSidebar
-          workspaceSlug={workspaceSlug}
-          surahNumber={surahNumber}
-          currentVersionPublicId={currentVersion.public_id}
-        />
-      </aside>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setMobileOpen(true)}
+          className="inline-flex items-center gap-1.5 text-xs"
+          aria-label={t("sidebar.mobileOpenLabel")}
+        >
+          <MenuIcon className="size-4" />
+          {t("sidebar.title")}
+        </Button>
+      </div>
+
+      {isOverview ? (
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start lg:gap-6">
+          <div className="min-w-0">
+            <OverviewModeShell
+              blocks={blocks}
+              surahNumber={surahNumber}
+              versions={versions}
+              currentVersionPublicId={currentVersion.public_id}
+            />
+          </div>
+          <aside
+            className={cn(
+              "hidden lg:block",
+              "sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto rounded-xl border border-border/40 bg-card/40"
+            )}
+          >
+            <SegmentationVersionsSidebar
+              workspaceSlug={workspaceSlug}
+              surahNumber={surahNumber}
+              currentVersionPublicId={currentVersion.public_id}
+            />
+          </aside>
+        </div>
+      ) : (
+        <>
+          <SegmentationReaderShell
+            versions={versions}
+            currentVersion={currentVersion}
+            source={source}
+            isAuthenticated
+            workspaceSlug={workspaceSlug}
+            readBody={readBody}
+            onEnterEdit={session.enter}
+          />
+          <aside
+            className={cn(
+              "hidden xl:block",
+              "xl:fixed xl:end-4 xl:top-24 xl:w-64",
+              "xl:max-h-[calc(100vh-7rem)] overflow-y-auto",
+              "rounded-xl border border-border/40 bg-card/40"
+            )}
+          >
+            <SegmentationVersionsSidebar
+              workspaceSlug={workspaceSlug}
+              surahNumber={surahNumber}
+              currentVersionPublicId={currentVersion.public_id}
+            />
+          </aside>
+        </>
+      )}
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent
-          side="start"
-          className="w-72 max-w-[85vw] p-0"
-        >
+        <SheetContent side="start" className="w-72 max-w-[85vw] p-0">
           <SheetHeader className="sr-only">
             <SheetTitle>{t("sidebar.title")}</SheetTitle>
           </SheetHeader>
@@ -112,39 +165,6 @@ export function AuthenticatedSegmentationShell({
           />
         </SheetContent>
       </Sheet>
-
-      <div className="min-w-0 flex-1">
-        <div className="mx-auto mb-3 flex max-w-2xl items-center lg:hidden">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setMobileOpen(true)}
-            className="inline-flex items-center gap-1.5 text-xs"
-            aria-label={t("sidebar.mobileOpenLabel")}
-          >
-            <MenuIcon className="size-4" />
-            {t("sidebar.title")}
-          </Button>
-        </div>
-        {isOverview ? (
-          <OverviewModeShell
-            blocks={blocks}
-            surahNumber={surahNumber}
-            versions={versions}
-            currentVersionPublicId={currentVersion.public_id}
-          />
-        ) : (
-          <SegmentationReaderShell
-            versions={versions}
-            currentVersion={currentVersion}
-            source={source}
-            isAuthenticated
-            workspaceSlug={workspaceSlug}
-            readBody={readBody}
-            onEnterEdit={session.enter}
-          />
-        )}
-      </div>
-    </div>
+    </>
   )
 }

@@ -262,7 +262,7 @@ async function renderOwnerSurahPage({
   const showBismillah =
     data.number !== SURAH_FATIHA_NUMBER && data.number !== SURAH_TAWBAH_NUMBER
   const surahsBasePath = `/segmentation/${slug}/surahs`
-  const containerWidth = isOverview ? "max-w-6xl" : "max-w-3xl"
+  const containerWidth = isOverview ? "max-w-7xl" : "max-w-3xl"
 
   return (
     <>

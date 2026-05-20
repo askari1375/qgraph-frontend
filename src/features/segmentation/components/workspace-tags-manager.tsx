@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
-import { PencilIcon, Trash2Icon } from "lucide-react"
+import { DownloadIcon, PencilIcon, Trash2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import toast from "react-hot-toast"
@@ -39,6 +39,8 @@ import {
   updateTag,
 } from "@/services/segmentation"
 import type { Tag } from "@/services/segmentation/types"
+
+import { ImportTagsDialog } from "./import-tags-dialog"
 
 const PRESET_COLORS = [
   "#22c55e",
@@ -83,9 +85,30 @@ export function WorkspaceTagsManager({
 
   const [editTarget, setEditTarget] = useState<Tag | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Tag | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
+
+  const tImport = useTranslations("segmentation.tagsPage.import")
 
   return (
     <div className="flex flex-col gap-6">
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setImportOpen(true)}
+          className="gap-1.5"
+        >
+          <DownloadIcon className="size-3.5" aria-hidden />
+          {tImport("trigger")}
+        </Button>
+      </div>
+      <ImportTagsDialog
+        workspaceSlug={workspaceSlug}
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        onImported={refreshTags}
+      />
       <CreateTagForm
         workspaceSlug={workspaceSlug}
         existingNames={(tagsQuery.data ?? []).map((tag) => tag.name)}
