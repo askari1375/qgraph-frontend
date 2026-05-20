@@ -12,6 +12,7 @@ import type {
   Paginated,
   ResolvedWorkspace,
   SegmentationVersion,
+  Tag,
   Workspace,
 } from "./types"
 
@@ -95,6 +96,22 @@ export const listWorkspaceVersionsServer = cache(
     query.set("page_size", String(params.page_size ?? 200))
     const path = `${SEGMENTATION_PATHS.workspaceVersions(slug)}?${query.toString()}`
     const page = await authedJson<Paginated<SegmentationVersion>>(path)
+    return page?.results ?? []
+  }
+)
+
+export const listWorkspaceTagsServer = cache(
+  async (slug: string): Promise<Tag[]> => {
+    const path = `${SEGMENTATION_PATHS.workspaceTags(slug)}?page_size=200`
+    const page = await authedJson<Paginated<Tag>>(path)
+    return page?.results ?? []
+  }
+)
+
+export const listPublicWorkspaceTagsServer = cache(
+  async (slug: string): Promise<Tag[]> => {
+    const path = `${SEGMENTATION_PATHS.publicWorkspaceTags(slug)}?page_size=200`
+    const page = await publicJson<Paginated<Tag>>(path)
     return page?.results ?? []
   }
 )

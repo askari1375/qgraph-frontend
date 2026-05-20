@@ -219,6 +219,51 @@
       "newDraftSave": "ذخیره‌ی پیش‌نویس",
       "newDraftDiscard": "صرف‌نظر"
     },
+    "tagsPage": {
+      "kicker": "برچسب‌ها · {workspace}",
+      "title": "برچسب‌های این فضای کاری.",
+      "subtitle": "برچسب‌ها بین بخش‌بندی‌های {workspace} مشترک‌اند. نام‌های روشن مثل «خلق»، «موسی» یا «هشدار» انتخاب کنید.",
+      "publicKicker": "برچسب‌ها · {workspace}",
+      "publicTitle": "برچسب‌های عمومی",
+      "publicSubtitle": "نمای فقط‌خواندنی برچسب‌های این فضای کاری.",
+      "empty": "هنوز برچسبی نیست. یکی از بالا اضافه کنید.",
+      "emptyPublic": "این فضای کاری هنوز برچسبی ندارد.",
+      "create": {
+        "label": "نام برچسب",
+        "placeholder": "مثلاً خلق",
+        "colorLabel": "رنگ",
+        "descriptionLabel": "توضیح",
+        "descriptionPlaceholder": "اختیاری — این برچسب برای چیست.",
+        "submit": "افزودن برچسب",
+        "duplicateError": "برچسبی با این نام از قبل وجود دارد.",
+        "createdToast": "برچسب ساخته شد.",
+        "createFailedToast": "ساخت برچسب ممکن نشد. دوباره تلاش کنید."
+      },
+      "row": {
+        "rename": "ویرایش",
+        "delete": "حذف",
+        "colorAria": "رنگ برچسب"
+      },
+      "editDialog": {
+        "title": "ویرایش برچسب",
+        "nameLabel": "نام برچسب",
+        "colorLabel": "رنگ",
+        "descriptionLabel": "توضیح",
+        "descriptionPlaceholder": "اختیاری — این برچسب برای چیست.",
+        "save": "ذخیره",
+        "cancel": "انصراف",
+        "savedToast": "برچسب به‌روزرسانی شد.",
+        "saveFailedToast": "به‌روزرسانی برچسب ممکن نشد. دوباره تلاش کنید."
+      },
+      "deleteDialog": {
+        "title": "این برچسب حذف شود؟",
+        "body": "برچسب و انتسابش به بخش‌ها حذف خواهد شد. این عمل قابل بازگشت نیست.",
+        "confirm": "حذف",
+        "cancel": "انصراف",
+        "deletedToast": "برچسب حذف شد.",
+        "deleteFailedToast": "حذف برچسب ممکن نشد. دوباره تلاش کنید."
+      }
+    },
     "newDraft": {
       "modalTitle": "پیش‌نویس جدید برای سوره {number}",
       "modalSubtitle": "یک نقطه‌ی شروع انتخاب کنید. برچسب‌های منبع کپی نمی‌شوند.",

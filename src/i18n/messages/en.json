@@ -219,6 +219,51 @@
       "newDraftSave": "Save draft",
       "newDraftDiscard": "Discard"
     },
+    "tagsPage": {
+      "kicker": "Tags · {workspace}",
+      "title": "Tags in this workspace.",
+      "subtitle": "Tags are shared across segmentations in {workspace}. Pick a clear name like \"Creation\", \"Moses\", or \"Warning\".",
+      "publicKicker": "Tags · {workspace}",
+      "publicTitle": "Public tags",
+      "publicSubtitle": "Read-only view of this workspace's tags.",
+      "empty": "No tags yet. Create one above.",
+      "emptyPublic": "This workspace has no tags yet.",
+      "create": {
+        "label": "Tag name",
+        "placeholder": "e.g. Creation",
+        "colorLabel": "Color",
+        "descriptionLabel": "Description",
+        "descriptionPlaceholder": "Optional — what this tag is for.",
+        "submit": "Add tag",
+        "duplicateError": "A tag with this name already exists.",
+        "createdToast": "Tag created.",
+        "createFailedToast": "Couldn't create the tag. Try again."
+      },
+      "row": {
+        "rename": "Edit",
+        "delete": "Delete",
+        "colorAria": "Tag color"
+      },
+      "editDialog": {
+        "title": "Edit tag",
+        "nameLabel": "Tag name",
+        "colorLabel": "Color",
+        "descriptionLabel": "Description",
+        "descriptionPlaceholder": "Optional — what this tag is for.",
+        "save": "Save",
+        "cancel": "Cancel",
+        "savedToast": "Tag updated.",
+        "saveFailedToast": "Couldn't update the tag. Try again."
+      },
+      "deleteDialog": {
+        "title": "Delete this tag?",
+        "body": "The tag and its assignments to segments will be removed. This can't be undone.",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "deletedToast": "Tag deleted.",
+        "deleteFailedToast": "Couldn't delete the tag. Try again."
+      }
+    },
     "newDraft": {
       "modalTitle": "New draft for surah {number}",
       "modalSubtitle": "Pick a starting point. Tags from a source are not copied.",
