@@ -1,0 +1,266 @@
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import WorkspaceSurahPage from "@/app/segmentation/[slug]/surahs/[surah]/page"
+import type {
+  SegmentationVersion,
+  Workspace,
+} from "@/services/segmentation/types"
+
+import { renderWithProviders, screen } from "../../../../../../../tests/test-utils"
+
+const resolveWorkspaceServerMock = vi.fn()
+vi.mock("@/services/segmentation/workspaces.server", () => ({
+  resolveWorkspaceServer: (slug: string) => resolveWorkspaceServerMock(slug),
+}))
+
+const listPublicWorkspaceVersionsMock = vi.fn()
+vi.mock("@/services/segmentation", () => ({
+  listPublicWorkspaceVersions: (slug: string, params: unknown) =>
+    listPublicWorkspaceVersionsMock(slug, params),
+}))
+
+const getSurahMock = vi.fn()
+vi.mock("@/services/quran", () => ({
+  getSurah: (number: number) => getSurahMock(number),
+}))
+
+const loadSegmentationMock = vi.fn()
+vi.mock("@/features/segmentation/lib/load-segmentation", () => ({
+  loadSegmentation: (surah: number, versionId: string) =>
+    loadSegmentationMock(surah, versionId),
+}))
+
+vi.mock("@/components/site-header", () => ({
+  SiteHeader: () => <div data-testid="site-header" />,
+}))
+vi.mock("@/components/site-footer", () => ({
+  SiteFooter: () => <div data-testid="site-footer" />,
+}))
+vi.mock(
+  "@/features/segmentation/components/workspace-not-found",
+  () => ({
+    WorkspaceNotFound: () => (
+      <div role="heading" aria-level={1}>
+        Workspace not found.
+      </div>
+    ),
+  })
+)
+vi.mock(
+  "@/features/segmentation/components/workspace-placeholder",
+  () => ({
+    WorkspacePlaceholder: ({
+      title,
+      body,
+    }: {
+      title: string
+      body: string
+    }) => (
+      <div data-testid="workspace-placeholder">
+        <h1>{title}</h1>
+        <p>{body}</p>
+      </div>
+    ),
+  })
+)
+vi.mock("@/features/quran/components/surah-header", () => ({
+  SurahHeader: ({ surah }: { surah: { number: number } }) => (
+    <div data-testid="surah-header" data-number={surah.number} />
+  ),
+}))
+vi.mock("@/features/quran/components/bismillah", () => ({
+  Bismillah: () => <div data-testid="bismillah" />,
+}))
+vi.mock(
+  "@/features/segmentation/components/segmented-ayah-stream",
+  () => ({
+    SegmentedAyahStream: () => <div data-testid="segmented-ayah-stream" />,
+  })
+)
+vi.mock(
+  "@/features/segmentation/components/segmentation-toolbar",
+  () => ({
+    SegmentationToolbar: (props: {
+      currentVersionPublicId: string
+      showCustomizeCta?: boolean
+      showActivate?: boolean
+      showUseFeatured?: boolean
+    }) => (
+      <div
+        data-testid="segmentation-toolbar"
+        data-current={props.currentVersionPublicId}
+        data-show-customize={String(props.showCustomizeCta ?? false)}
+        data-show-activate={String(props.showActivate ?? false)}
+        data-show-use-featured={String(props.showUseFeatured ?? false)}
+      />
+    ),
+  })
+)
+vi.mock(
+  "@/features/segmentation/components/overview-mode-shell",
+  () => ({
+    OverviewModeShell: () => <div data-testid="overview-mode-shell" />,
+  })
+)
+
+const PUBLIC_WORKSPACE: Workspace = {
+  id: 1,
+  slug: "the-quran-club",
+  title: "The Quran Club",
+  description: "",
+  visibility: "public",
+  is_default: false,
+  is_featured: true,
+  created_at: "2026-03-01T00:00:00Z",
+  updated_at: "2026-03-01T00:00:00Z",
+}
+
+const ACTIVE_VERSION: SegmentationVersion = {
+  id: 1,
+  public_id: "active-v1",
+  workspace: 1,
+  surah: 2,
+  surah_number: 2,
+  title: "Active",
+  status: "active",
+  origin: "ai",
+  base_version: null,
+  created_at: "2026-04-01T00:00:00Z",
+  updated_at: "2026-04-01T00:00:00Z",
+}
+
+beforeEach(() => {
+  resolveWorkspaceServerMock.mockReset()
+  listPublicWorkspaceVersionsMock.mockReset()
+  getSurahMock.mockReset()
+  loadSegmentationMock.mockReset()
+})
+
+describe("WorkspaceSurahPage — public read view", () => {
+  it("renders the toolbar (no edit affordances) and the ayah stream", async () => {
+    resolveWorkspaceServerMock.mockResolvedValue({
+      workspace: PUBLIC_WORKSPACE,
+      access: "public",
+    })
+    getSurahMock.mockResolvedValue({
+      number: 2,
+      arabic_name: "Baqarah",
+      transliteration: "Al-Baqarah",
+      ayah_count: 286,
+    })
+    listPublicWorkspaceVersionsMock.mockResolvedValue({
+      count: 1,
+      next: null,
+      previous: null,
+      results: [ACTIVE_VERSION],
+    })
+    loadSegmentationMock.mockResolvedValue({ blocks: [] })
+
+    const element = await WorkspaceSurahPage({
+      params: Promise.resolve({ slug: "the-quran-club", surah: "2" }),
+      searchParams: Promise.resolve({}),
+    })
+    renderWithProviders(element)
+
+    expect(screen.getByTestId("segmented-ayah-stream")).toBeInTheDocument()
+    const toolbar = screen.getByTestId("segmentation-toolbar")
+    expect(toolbar).toHaveAttribute("data-current", "active-v1")
+    expect(toolbar).toHaveAttribute("data-show-customize", "false")
+    expect(toolbar).toHaveAttribute("data-show-activate", "false")
+    expect(toolbar).toHaveAttribute("data-show-use-featured", "false")
+
+    const back = screen.getByRole("link", {
+      name: /back to this workspace's surahs/i,
+    })
+    expect(back).toHaveAttribute(
+      "href",
+      "/segmentation/the-quran-club/surahs"
+    )
+  })
+
+  it("renders OverviewModeShell when ?view=overview", async () => {
+    resolveWorkspaceServerMock.mockResolvedValue({
+      workspace: PUBLIC_WORKSPACE,
+      access: "public",
+    })
+    getSurahMock.mockResolvedValue({
+      number: 2,
+      arabic_name: "Baqarah",
+      transliteration: "Al-Baqarah",
+      ayah_count: 286,
+    })
+    listPublicWorkspaceVersionsMock.mockResolvedValue({
+      count: 1,
+      next: null,
+      previous: null,
+      results: [ACTIVE_VERSION],
+    })
+    loadSegmentationMock.mockResolvedValue({ blocks: [] })
+
+    const element = await WorkspaceSurahPage({
+      params: Promise.resolve({ slug: "the-quran-club", surah: "2" }),
+      searchParams: Promise.resolve({ view: "overview" }),
+    })
+    renderWithProviders(element)
+
+    expect(screen.getByTestId("overview-mode-shell")).toBeInTheDocument()
+    expect(screen.queryByTestId("segmented-ayah-stream")).not.toBeInTheDocument()
+  })
+
+  it("renders the empty state when there is no active version", async () => {
+    resolveWorkspaceServerMock.mockResolvedValue({
+      workspace: PUBLIC_WORKSPACE,
+      access: "public",
+    })
+    getSurahMock.mockResolvedValue({
+      number: 9,
+      arabic_name: "Tawbah",
+      transliteration: "At-Tawbah",
+      ayah_count: 129,
+    })
+    listPublicWorkspaceVersionsMock.mockResolvedValue({
+      count: 0,
+      next: null,
+      previous: null,
+      results: [],
+    })
+
+    const element = await WorkspaceSurahPage({
+      params: Promise.resolve({ slug: "the-quran-club", surah: "9" }),
+      searchParams: Promise.resolve({}),
+    })
+    renderWithProviders(element)
+
+    expect(
+      screen.getByRole("heading", { name: /no active version here/i })
+    ).toBeInTheDocument()
+    expect(loadSegmentationMock).not.toHaveBeenCalled()
+  })
+})
+
+describe("WorkspaceSurahPage — owner access", () => {
+  it("renders the placeholder for owners (Phase 4)", async () => {
+    resolveWorkspaceServerMock.mockResolvedValue({
+      workspace: {
+        ...PUBLIC_WORKSPACE,
+        slug: "my-study",
+        title: "My Study",
+        visibility: "private",
+        is_featured: false,
+        is_default: true,
+      },
+      access: "owner",
+    })
+
+    const element = await WorkspaceSurahPage({
+      params: Promise.resolve({ slug: "my-study", surah: "2" }),
+      searchParams: Promise.resolve({}),
+    })
+    renderWithProviders(element)
+
+    expect(
+      screen.getByRole("heading", { name: /coming soon|surah 2 · my study/i })
+    ).toBeInTheDocument()
+    expect(listPublicWorkspaceVersionsMock).not.toHaveBeenCalled()
+  })
+})

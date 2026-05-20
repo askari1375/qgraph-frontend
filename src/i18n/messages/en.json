@@ -265,6 +265,18 @@
       "title": "Workspace not found.",
       "body": "This workspace is private, doesn't exist, or you don't have access to it.",
       "backToDashboard": "Back to /segmentation"
+    },
+    "workspaceReader": {
+      "pickerKicker": "Surahs · {workspace}",
+      "pickerTitle": "Pick a surah to read.",
+      "pickerSubtitle": "Only surahs with an active segmentation in this workspace are shown.",
+      "emptyPickerTitle": "No segmentations yet.",
+      "emptyPickerBody": "This workspace doesn't have an active segmentation for any surah.",
+      "backToSurahs": "← All surahs",
+      "backToSurahsAria": "Back to this workspace's surahs",
+      "noActiveVersionTitle": "No active version here.",
+      "noActiveVersionBody": "This workspace doesn't have an active segmentation for this surah yet.",
+      "backToDashboardCta": "Back to workspaces"
     }
   },
   "auth": {

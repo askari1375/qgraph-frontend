@@ -265,6 +265,18 @@
       "title": "فضای کاری یافت نشد.",
       "body": "این فضای کاری خصوصی است، وجود ندارد یا دسترسی به آن ندارید.",
       "backToDashboard": "بازگشت به /segmentation"
+    },
+    "workspaceReader": {
+      "pickerKicker": "سوره‌ها · {workspace}",
+      "pickerTitle": "برای خواندن، یک سوره انتخاب کنید.",
+      "pickerSubtitle": "فقط سوره‌هایی که در این فضای کاری بخش‌بندی فعال دارند نمایش داده می‌شوند.",
+      "emptyPickerTitle": "هنوز بخش‌بندی‌ای ثبت نشده است.",
+      "emptyPickerBody": "این فضای کاری برای هیچ سوره‌ای بخش‌بندی فعال ندارد.",
+      "backToSurahs": "← همه‌ی سوره‌ها",
+      "backToSurahsAria": "بازگشت به سوره‌های این فضای کاری",
+      "noActiveVersionTitle": "نسخه‌ی فعالی وجود ندارد.",
+      "noActiveVersionBody": "این فضای کاری هنوز برای این سوره بخش‌بندی فعالی ندارد.",
+      "backToDashboardCta": "بازگشت به فضاهای کاری"
     }
   },
   "auth": {
