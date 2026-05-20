@@ -146,7 +146,6 @@
     },
     "toolbar": {
       "customizeCta": "شخصی‌سازی این نسخه",
-      "customizeComingSoon": "به‌زودی",
       "discardEdits": "لغو ویرایش",
       "editingStatus": "ویرایش محلی · تغییرات ذخیره نشده‌اند",
       "saveDraft": "ذخیره پیش‌نویس",
@@ -169,10 +168,47 @@
       "featuredAsDefaultToast": "نسخه پیشنهادی اکنون پیش‌فرض شماست. نسخه قبلی به پیش‌نویس‌ها منتقل شد.",
       "featuredAsDefaultFailedToast": "تغییر به نسخه پیشنهادی ممکن نشد. دوباره تلاش کنید."
     },
+    "sidebar": {
+      "title": "نسخه‌های من",
+      "archivedSection": "بایگانی‌شده",
+      "archivedToggleLabel": "نمایش/پنهان‌سازی نسخه‌های بایگانی‌شده",
+      "mobileOpenLabel": "باز کردن پنل نسخه‌ها",
+      "mobileCloseLabel": "بستن پنل نسخه‌ها",
+      "actions": {
+        "menuLabel": "گزینه‌های نسخه",
+        "rename": "تغییر نام",
+        "archive": "بایگانی",
+        "unarchive": "بازگشت از بایگانی",
+        "delete": "حذف",
+        "useThisVersion": "استفاده از این نسخه"
+      },
+      "confirmDelete": {
+        "title": "این نسخه حذف شود؟",
+        "body": "این اقدام قابل بازگشت نیست. این نسخه و بخش‌های آن حذف خواهند شد.",
+        "confirm": "حذف",
+        "cancel": "انصراف"
+      },
+      "renameDialog": {
+        "title": "تغییر نام نسخه",
+        "label": "عنوان",
+        "placeholder": "نسخه بدون عنوان",
+        "save": "ذخیره",
+        "cancel": "انصراف"
+      },
+      "toasts": {
+        "renamed": "نام تغییر یافت.",
+        "renameFailed": "تغییر نام ممکن نشد. دوباره تلاش کنید.",
+        "archived": "به بایگانی منتقل شد.",
+        "archiveFailed": "بایگانی ممکن نشد. دوباره تلاش کنید.",
+        "unarchived": "از بایگانی خارج شد.",
+        "unarchiveFailed": "خروج از بایگانی ممکن نشد. دوباره تلاش کنید.",
+        "deleted": "حذف شد.",
+        "deleteFailed": "حذف ممکن نشد. دوباره تلاش کنید."
+      }
+    },
     "editor": {
       "splitHere": "تقسیم پس از این آیه",
-      "mergeUp": "ادغام با قبلی",
-      "mergeDown": "ادغام با بعدی",
+      "mergeWithNeighbor": "ادغام با بخش بعدی",
       "titlePlaceholder": "بخش بدون عنوان",
       "summaryPlaceholder": "خلاصه‌ای اضافه کنید"
     },

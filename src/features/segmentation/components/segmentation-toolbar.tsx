@@ -16,12 +16,7 @@ export function SegmentationToolbar({
   view,
   align,
   showCustomizeCta,
-  isEditing,
   onEnterEdit,
-  onDiscard,
-  onSave,
-  isSaving,
-  canSave,
   showActivate,
   onActivate,
   isActivating,
@@ -35,12 +30,7 @@ export function SegmentationToolbar({
   view: SegmentationView
   align: "narrow" | "wide"
   showCustomizeCta?: boolean
-  isEditing?: boolean
   onEnterEdit?: () => void
-  onDiscard?: () => void
-  onSave?: () => void
-  isSaving?: boolean
-  canSave?: boolean
   showActivate?: boolean
   onActivate?: () => void
   isActivating?: boolean
@@ -57,78 +47,38 @@ export function SegmentationToolbar({
     >
       <div className="flex flex-wrap items-center gap-2">
         <SegmentationModeToggle current={view} />
-        {isEditing ? (
-          <>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onDiscard}
-              disabled={isSaving}
-              className="text-xs"
-            >
-              {t("discardEdits")}
-            </Button>
-            {onSave ? (
-              <Button
-                variant="default"
-                size="sm"
-                onClick={onSave}
-                disabled={!canSave || isSaving}
-                className="text-xs"
-              >
-                {t("saveDraft")}
-              </Button>
-            ) : null}
-          </>
-        ) : (
-          <>
-            {showActivate && onActivate ? (
-              <Button
-                variant="default"
-                size="sm"
-                onClick={onActivate}
-                disabled={isActivating}
-                className="text-xs"
-              >
-                {t("useThisVersion")}
-              </Button>
-            ) : null}
-            {showUseFeatured && onUseFeatured ? (
-              <Button
-                variant="default"
-                size="sm"
-                onClick={onUseFeatured}
-                disabled={isUsingFeatured}
-                className="text-xs"
-              >
-                {t("useFeaturedAsDefault")}
-              </Button>
-            ) : null}
-            {showCustomizeCta ? (
-              onEnterEdit ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onEnterEdit}
-                  className="text-xs"
-                >
-                  {t("customizeCta")}
-                </Button>
-              ) : (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled
-                  aria-disabled
-                  title={t("customizeComingSoon")}
-                  className="text-xs"
-                >
-                  {t("customizeCta")}
-                </Button>
-              )
-            ) : null}
-          </>
-        )}
+        {showActivate && onActivate ? (
+          <Button
+            variant="default"
+            size="sm"
+            onClick={onActivate}
+            disabled={isActivating}
+            className="text-xs"
+          >
+            {t("useThisVersion")}
+          </Button>
+        ) : null}
+        {showUseFeatured && onUseFeatured ? (
+          <Button
+            variant="default"
+            size="sm"
+            onClick={onUseFeatured}
+            disabled={isUsingFeatured}
+            className="text-xs"
+          >
+            {t("useFeaturedAsDefault")}
+          </Button>
+        ) : null}
+        {showCustomizeCta && onEnterEdit ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onEnterEdit}
+            className="text-xs"
+          >
+            {t("customizeCta")}
+          </Button>
+        ) : null}
         {children}
       </div>
       <div className="ms-auto flex items-center">

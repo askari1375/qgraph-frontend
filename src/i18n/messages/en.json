@@ -146,7 +146,6 @@
     },
     "toolbar": {
       "customizeCta": "Customize this version",
-      "customizeComingSoon": "Coming soon",
       "discardEdits": "Discard",
       "editingStatus": "Editing locally · changes are not saved",
       "saveDraft": "Save draft",
@@ -169,10 +168,47 @@
       "featuredAsDefaultToast": "Featured is now your default. Your previous version moved to drafts.",
       "featuredAsDefaultFailedToast": "Couldn't switch to featured. Try again."
     },
+    "sidebar": {
+      "title": "My versions",
+      "archivedSection": "Archived",
+      "archivedToggleLabel": "Toggle archived versions",
+      "mobileOpenLabel": "Open versions panel",
+      "mobileCloseLabel": "Close versions panel",
+      "actions": {
+        "menuLabel": "Version actions",
+        "rename": "Rename",
+        "archive": "Archive",
+        "unarchive": "Unarchive",
+        "delete": "Delete",
+        "useThisVersion": "Use this version"
+      },
+      "confirmDelete": {
+        "title": "Delete this version?",
+        "body": "This can't be undone. The version and its segments will be removed.",
+        "confirm": "Delete",
+        "cancel": "Cancel"
+      },
+      "renameDialog": {
+        "title": "Rename version",
+        "label": "Title",
+        "placeholder": "Untitled version",
+        "save": "Save",
+        "cancel": "Cancel"
+      },
+      "toasts": {
+        "renamed": "Renamed.",
+        "renameFailed": "Couldn't rename. Try again.",
+        "archived": "Moved to archived.",
+        "archiveFailed": "Couldn't archive. Try again.",
+        "unarchived": "Moved out of archived.",
+        "unarchiveFailed": "Couldn't unarchive. Try again.",
+        "deleted": "Deleted.",
+        "deleteFailed": "Couldn't delete. Try again."
+      }
+    },
     "editor": {
       "splitHere": "Split after this ayah",
-      "mergeUp": "Merge with previous",
-      "mergeDown": "Merge with next",
+      "mergeWithNeighbor": "Merge with next segment",
       "titlePlaceholder": "Untitled segment",
       "summaryPlaceholder": "Add a summary"
     },

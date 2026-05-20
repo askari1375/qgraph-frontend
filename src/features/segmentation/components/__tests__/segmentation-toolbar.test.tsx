@@ -44,7 +44,7 @@ describe("SegmentationToolbar", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("renders a disabled CTA with tooltip when showCustomizeCta is true but no handler is provided", () => {
+  it("renders no CTA when showCustomizeCta is true but no handler is provided", () => {
     renderWithProviders(
       <SegmentationToolbar
         versions={[makeVersion("v1")]}
@@ -54,9 +54,9 @@ describe("SegmentationToolbar", () => {
         showCustomizeCta
       />
     )
-    const cta = screen.getByRole("button", { name: /customize this version/i })
-    expect(cta).toBeDisabled()
-    expect(cta).toHaveAttribute("title", "Coming soon")
+    expect(
+      screen.queryByRole("button", { name: /customize this version/i })
+    ).not.toBeInTheDocument()
   })
 
   it("renders an enabled CTA that calls onEnterEdit when both showCustomizeCta and onEnterEdit are set", () => {
@@ -77,23 +77,20 @@ describe("SegmentationToolbar", () => {
     expect(onEnterEdit).toHaveBeenCalledTimes(1)
   })
 
-  it("hides the customize CTA and shows Discard while editing", () => {
-    const onDiscard = vi.fn()
+  it("renders Use this version when showActivate + onActivate are set", () => {
+    const onActivate = vi.fn()
     renderWithProviders(
       <SegmentationToolbar
         versions={[makeVersion("v1")]}
         currentVersionPublicId="v1"
         view="reader"
         align="narrow"
-        isEditing
-        onDiscard={onDiscard}
+        showActivate
+        onActivate={onActivate}
       />
     )
-    expect(
-      screen.queryByRole("button", { name: /customize this version/i })
-    ).not.toBeInTheDocument()
-    const discard = screen.getByRole("button", { name: /discard/i })
-    fireEvent.click(discard)
-    expect(onDiscard).toHaveBeenCalledTimes(1)
+    const button = screen.getByRole("button", { name: /use this version/i })
+    fireEvent.click(button)
+    expect(onActivate).toHaveBeenCalledTimes(1)
   })
 })

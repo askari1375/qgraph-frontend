@@ -1,6 +1,7 @@
 "use client"
 
-import { ChevronDownIcon, ChevronUpIcon, ScissorsIcon } from "lucide-react"
+import { Fragment } from "react"
+import { PlusIcon, ScissorsIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import { toArabicDigits } from "@/features/quran/lib/format"
@@ -27,39 +28,41 @@ export function SegmentationEditor({
   actions: EditorActions
 }) {
   const t = useTranslations("segmentation.reader")
-  const tToolbar = useTranslations("segmentation.toolbar")
   const tEditor = useTranslations("segmentation.editor")
 
   return (
     <div className="relative">
-      <p
-        aria-live="polite"
-        className="mx-auto mb-4 max-w-2xl text-[0.7rem] uppercase tracking-[0.22em] text-muted-foreground"
-      >
-        {tToolbar("editingStatus")}
-      </p>
       <section
         aria-label={t("ayahStreamLabel")}
-        className="mx-auto flex max-w-2xl flex-col gap-5"
+        className="mx-auto flex max-w-2xl flex-col gap-3"
       >
-        {editorSegments.map((seg, i) => (
-          <EditorSegmentCard
-            key={`editor-${i}-${seg.startAyahNumber}-${seg.endAyahNumber}`}
-            index={i}
-            segment={seg}
-            isFirst={i === 0}
-            isLast={i === editorSegments.length - 1}
-            ayahsBySurahNumber={ayahsBySurahNumber}
-            ayahLabel={(ayah) =>
-              t("ayahScreenReaderLabel", {
-                ayah: ayah.number_in_surah,
-                surah: ayah.surah_number,
-              })
-            }
-            actions={actions}
-            tEditor={tEditor}
-          />
-        ))}
+        {editorSegments.map((seg, i) => {
+          const key = `editor-${i}-${seg.startAyahNumber}-${seg.endAyahNumber}`
+          const isLast = i === editorSegments.length - 1
+          return (
+            <Fragment key={key}>
+              <EditorSegmentCard
+                index={i}
+                segment={seg}
+                ayahsBySurahNumber={ayahsBySurahNumber}
+                ayahLabel={(ayah) =>
+                  t("ayahScreenReaderLabel", {
+                    ayah: ayah.number_in_surah,
+                    surah: ayah.surah_number,
+                  })
+                }
+                actions={actions}
+                tEditor={tEditor}
+              />
+              {isLast ? null : (
+                <MergeBetweenButton
+                  label={tEditor("mergeWithNeighbor")}
+                  onMerge={() => actions.onMergeWithNext(i)}
+                />
+              )}
+            </Fragment>
+          )
+        })}
       </section>
     </div>
   )
@@ -68,8 +71,6 @@ export function SegmentationEditor({
 function EditorSegmentCard({
   index,
   segment,
-  isFirst,
-  isLast,
   ayahsBySurahNumber,
   ayahLabel,
   actions,
@@ -77,8 +78,6 @@ function EditorSegmentCard({
 }: {
   index: number
   segment: EditorSegment
-  isFirst: boolean
-  isLast: boolean
   ayahsBySurahNumber: Map<number, Ayah>
   ayahLabel: (ayah: Ayah) => string
   actions: EditorActions
@@ -97,44 +96,10 @@ function EditorSegmentCard({
       data-editor-segment-end={segment.endAyahNumber}
       className="rounded-2xl border border-dashed border-border/70 bg-card/30 px-4 py-3 md:px-6 md:py-4"
     >
-      <header className="mb-2 flex items-center justify-between gap-2 text-[0.7rem] uppercase tracking-[0.22em] text-muted-foreground">
-        <span>
-          {segment.startAyahNumber === segment.endAyahNumber
-            ? `${segment.startAyahNumber}`
-            : `${segment.startAyahNumber}–${segment.endAyahNumber}`}
-        </span>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => actions.onMergeWithPrev(index)}
-            disabled={isFirst}
-            aria-label={tEditor("mergeUp")}
-            title={tEditor("mergeUp")}
-            className={cn(
-              "inline-flex size-7 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors",
-              "hover:bg-muted/60 hover:text-foreground",
-              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-              "disabled:opacity-30 disabled:cursor-not-allowed"
-            )}
-          >
-            <ChevronUpIcon aria-hidden className="size-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => actions.onMergeWithNext(index)}
-            disabled={isLast}
-            aria-label={tEditor("mergeDown")}
-            title={tEditor("mergeDown")}
-            className={cn(
-              "inline-flex size-7 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors",
-              "hover:bg-muted/60 hover:text-foreground",
-              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-              "disabled:opacity-30 disabled:cursor-not-allowed"
-            )}
-          >
-            <ChevronDownIcon aria-hidden className="size-4" />
-          </button>
-        </div>
+      <header className="mb-2 text-[0.7rem] uppercase tracking-[0.22em] text-muted-foreground">
+        {segment.startAyahNumber === segment.endAyahNumber
+          ? `${segment.startAyahNumber}`
+          : `${segment.startAyahNumber}–${segment.endAyahNumber}`}
       </header>
 
       <div className="mb-3 flex flex-col gap-2 border-y border-border/40 py-3">
@@ -213,5 +178,37 @@ function EditorSegmentCard({
         })}
       </ol>
     </article>
+  )
+}
+
+function MergeBetweenButton({
+  label,
+  onMerge,
+}: {
+  label: string
+  onMerge: () => void
+}) {
+  return (
+    <div className="relative flex justify-center" aria-hidden={false}>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-1/2 -z-0 h-px -translate-y-1/2 bg-border/40"
+      />
+      <button
+        type="button"
+        onClick={onMerge}
+        aria-label={label}
+        title={label}
+        className={cn(
+          "relative z-10 inline-flex size-7 items-center justify-center rounded-full",
+          "border border-dashed border-border/70 bg-background text-muted-foreground",
+          "outline-none transition-colors",
+          "hover:border-foreground/60 hover:text-foreground",
+          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+        )}
+      >
+        <PlusIcon aria-hidden className="size-3.5" />
+      </button>
+    </div>
   )
 }

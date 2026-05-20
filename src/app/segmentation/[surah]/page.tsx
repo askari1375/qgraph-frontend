@@ -16,8 +16,8 @@ import {
   SURAH_TAWBAH_NUMBER,
 } from "@/features/quran/lib/constants"
 import { parseSurahNumber } from "@/features/quran/lib/parse"
+import { AuthenticatedSegmentationShell } from "@/features/segmentation/components/authenticated-segmentation-shell"
 import { OverviewModeShell } from "@/features/segmentation/components/overview-mode-shell"
-import { SegmentationReaderShell } from "@/features/segmentation/components/segmentation-reader-shell"
 import { SegmentationToolbar } from "@/features/segmentation/components/segmentation-toolbar"
 import { SegmentedAyahStream } from "@/features/segmentation/components/segmented-ayah-stream"
 import {
@@ -124,7 +124,6 @@ export default async function SegmentationReaderPage({
   let versions: SegmentationVersion[] = []
   let currentVersion: SegmentationVersion | null = null
   let source: "personal" | "featured" | undefined
-  let showCustomizeCta = false
 
   if (user) {
     if (v) {
@@ -133,7 +132,6 @@ export default async function SegmentationReaderPage({
         currentVersion = owned
         versions = [owned]
         source = "personal"
-        showCustomizeCta = owned.status !== "archived"
       } else {
         const featuredCandidates = await loadVersions(number)
         const featuredMatch = featuredCandidates.find(
@@ -143,7 +141,6 @@ export default async function SegmentationReaderPage({
           currentVersion = featuredMatch
           versions = [featuredMatch]
           source = "featured"
-          showCustomizeCta = featuredMatch.status !== "archived"
         }
       }
     }
@@ -153,7 +150,6 @@ export default async function SegmentationReaderPage({
         currentVersion = result.version
         versions = [currentVersion]
         source = result.source
-        showCustomizeCta = currentVersion.status !== "archived"
       } else {
         currentVersion = null
         versions = []
@@ -164,7 +160,8 @@ export default async function SegmentationReaderPage({
     currentVersion = pickCurrentVersion(versions, v)
   }
 
-  const containerWidth = isOverview ? "max-w-6xl" : "max-w-3xl"
+  const containerWidth =
+    user || isOverview ? "max-w-6xl" : "max-w-3xl"
 
   return (
     <>
@@ -189,41 +186,38 @@ export default async function SegmentationReaderPage({
           {showBismillah ? <Bismillah /> : null}
 
           {currentVersion ? (
-            <>
-              {isOverview ? (
-                <OverviewModeContent
-                  surahNumber={data.number}
-                  versionPublicId={currentVersion.public_id}
+            user ? (
+              <AuthenticatedSegmentationContent
+                isOverview={isOverview}
+                surahNumber={data.number}
+                surahAyahCount={data.ayah_count ?? null}
+                versions={versions}
+                currentVersion={currentVersion}
+                source={source}
+                isOwned={source === "personal"}
+              />
+            ) : isOverview ? (
+              <OverviewModeContent
+                surahNumber={data.number}
+                versionPublicId={currentVersion.public_id}
+                versions={versions}
+                currentVersionPublicId={currentVersion.public_id}
+                isOwned={false}
+              />
+            ) : (
+              <>
+                <SegmentationToolbar
                   versions={versions}
                   currentVersionPublicId={currentVersion.public_id}
-                  showCustomizeCta={showCustomizeCta}
-                  isOwned={source === "personal"}
+                  view={view}
+                  align="narrow"
                 />
-              ) : user ? (
-                <AuthenticatedReaderShell
+                <ReaderModeContent
                   surahNumber={data.number}
-                  surahAyahCount={data.ayah_count ?? null}
-                  versions={versions}
-                  currentVersion={currentVersion}
-                  source={source}
-                  isOwned={source === "personal"}
+                  versionPublicId={currentVersion.public_id}
                 />
-              ) : (
-                <>
-                  <SegmentationToolbar
-                    versions={versions}
-                    currentVersionPublicId={currentVersion.public_id}
-                    view={view}
-                    align="narrow"
-                    showCustomizeCta={showCustomizeCta}
-                  />
-                  <ReaderModeContent
-                    surahNumber={data.number}
-                    versionPublicId={currentVersion.public_id}
-                  />
-                </>
-              )}
-            </>
+              </>
+            )
           ) : (
             <SegmentationEmptyState />
           )}
@@ -251,7 +245,8 @@ async function ReaderModeContent({
   return <SegmentedAyahStream blocks={blocks} />
 }
 
-async function AuthenticatedReaderShell({
+async function AuthenticatedSegmentationContent({
+  isOverview,
   surahNumber,
   surahAyahCount,
   versions,
@@ -259,6 +254,7 @@ async function AuthenticatedReaderShell({
   source,
   isOwned,
 }: {
+  isOverview: boolean
   surahNumber: number
   surahAyahCount: number | null
   versions: SegmentationVersion[]
@@ -272,13 +268,14 @@ async function AuthenticatedReaderShell({
   if (!result) return <SegmentationEmptyState />
   const { blocks } = result
   return (
-    <SegmentationReaderShell
+    <AuthenticatedSegmentationShell
+      isOverview={isOverview}
       blocks={blocks}
+      surahNumber={surahNumber}
       surahAyahCount={surahAyahCount}
       versions={versions}
       currentVersion={currentVersion}
       source={source}
-      isAuthenticated
       readBody={<SegmentedAyahStream blocks={blocks} />}
     />
   )
@@ -289,14 +286,12 @@ async function OverviewModeContent({
   versionPublicId,
   versions,
   currentVersionPublicId,
-  showCustomizeCta,
   isOwned,
 }: {
   surahNumber: number
   versionPublicId: string
   versions: SegmentationVersion[]
   currentVersionPublicId: string
-  showCustomizeCta?: boolean
   isOwned: boolean
 }) {
   const result = isOwned
@@ -310,7 +305,6 @@ async function OverviewModeContent({
       surahNumber={surahNumber}
       versions={versions}
       currentVersionPublicId={currentVersionPublicId}
-      showCustomizeCta={showCustomizeCta}
     />
   )
 }

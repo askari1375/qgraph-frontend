@@ -43,6 +43,23 @@ export async function setSegmentationVersionStatus(
   return res.data
 }
 
+export async function renameSegmentationVersion(
+  publicId: string,
+  title: string
+): Promise<SegmentationVersion> {
+  const res = await apiClient.patch<SegmentationVersion>(
+    SEGMENTATION_PATHS.updateVersion(publicId),
+    { title }
+  )
+  return res.data
+}
+
+export async function deleteSegmentationVersion(
+  publicId: string
+): Promise<void> {
+  await apiClient.delete(SEGMENTATION_PATHS.updateVersion(publicId))
+}
+
 export async function listMyVersionsForSurah(
   surahNumber: number
 ): Promise<SegmentationVersion[]> {
