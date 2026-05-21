@@ -22,6 +22,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { cn } from "@/lib/utils"
 import type { Workspace } from "@/services/segmentation/types"
 
 export type WorkspaceDashboardProps = {
@@ -76,40 +77,89 @@ export function WorkspaceDashboard({
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
-      <WorkspaceSwitcher
+      <CurrentWorkspaceCard
         selected={selected}
+        canSwitch={allWorkspaces.length > 1}
         personalWorkspaces={personalWorkspaces}
         publicWorkspaces={publicWorkspaces}
         onSelect={handleSelect}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <DashboardCard
-          href={`/segmentation/${selected.slug}/surahs`}
-          icon={<Library className="size-5" aria-hidden />}
-          title={t("cards.surahsTitle")}
-          description={t("cards.surahsDescription")}
-          cta={t("cards.surahsCta")}
-        />
-        <DashboardCard
-          href={`/segmentation/${selected.slug}/tags`}
-          icon={<Hash className="size-5" aria-hidden />}
-          title={t("cards.tagsTitle")}
-          description={t("cards.tagsDescription")}
-          cta={t("cards.tagsCta")}
-        />
+      <div className="flex flex-col gap-3">
+        <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
+          {t("inThisWorkspace")}
+        </span>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <DashboardCard
+            href={`/segmentation/${selected.slug}/surahs`}
+            icon={<Library className="size-5" aria-hidden />}
+            title={t("cards.surahsTitle")}
+            description={t("cards.surahsDescription")}
+            cta={t("cards.surahsCta")}
+          />
+          <DashboardCard
+            href={`/segmentation/${selected.slug}/tags`}
+            icon={<Hash className="size-5" aria-hidden />}
+            title={t("cards.tagsTitle")}
+            description={t("cards.tagsDescription")}
+            cta={t("cards.tagsCta")}
+          />
+        </div>
       </div>
     </div>
   )
 }
 
-function WorkspaceSwitcher({
+function CurrentWorkspaceCard({
   selected,
+  canSwitch,
   personalWorkspaces,
   publicWorkspaces,
   onSelect,
 }: {
   selected: Workspace
+  canSwitch: boolean
+  personalWorkspaces: Workspace[]
+  publicWorkspaces: Workspace[]
+  onSelect: (slug: string) => void
+}) {
+  const t = useTranslations("segmentation.dashboard")
+  const description = selected.description.trim()
+
+  return (
+    <Card>
+      <CardHeader className="grid-cols-[1fr_auto] items-start">
+        <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
+          {t("currentWorkspaceLabel")}
+        </span>
+        {canSwitch ? (
+          <div className="col-start-2 row-start-1 self-start justify-self-end">
+            <WorkspaceSwitcher
+              personalWorkspaces={personalWorkspaces}
+              publicWorkspaces={publicWorkspaces}
+              onSelect={onSelect}
+            />
+          </div>
+        ) : null}
+        <div className="col-start-1 flex flex-wrap items-center gap-2">
+          <CardTitle className="text-lg">{selected.title}</CardTitle>
+          <WorkspaceBadge workspace={selected} />
+        </div>
+      </CardHeader>
+      {description ? (
+        <CardContent>
+          <CardDescription>{description}</CardDescription>
+        </CardContent>
+      ) : null}
+    </Card>
+  )
+}
+
+function WorkspaceSwitcher({
+  personalWorkspaces,
+  publicWorkspaces,
+  onSelect,
+}: {
   personalWorkspaces: Workspace[]
   publicWorkspaces: Workspace[]
   onSelect: (slug: string) => void
@@ -117,70 +167,57 @@ function WorkspaceSwitcher({
   const t = useTranslations("segmentation.dashboard")
 
   return (
-    <div className="flex flex-col items-center gap-2">
-      <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
-        {t("switcherLabel")}
-      </span>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
-            size="lg"
-            aria-label={t("switcherSrLabel")}
-            className="min-w-[16rem] justify-between gap-3"
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <span className="truncate font-medium">{selected.title}</span>
-              <WorkspaceBadge workspace={selected} />
-            </span>
-            <ChevronDown className="size-4 opacity-60" aria-hidden />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="center"
-          sideOffset={8}
-          className="min-w-[16rem]"
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
         >
-          {personalWorkspaces.length > 0 && (
-            <>
-              <DropdownMenuLabel className="text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
-                {t("personalGroup")}
-              </DropdownMenuLabel>
-              {personalWorkspaces.map((ws) => (
-                <DropdownMenuItem
-                  key={ws.slug}
-                  onSelect={() => onSelect(ws.slug)}
-                  className="gap-2"
-                >
-                  <span className="truncate">{ws.title}</span>
-                  <WorkspaceBadge workspace={ws} />
-                </DropdownMenuItem>
-              ))}
-            </>
-          )}
-          {personalWorkspaces.length > 0 && publicWorkspaces.length > 0 && (
-            <DropdownMenuSeparator />
-          )}
-          {publicWorkspaces.length > 0 && (
-            <>
-              <DropdownMenuLabel className="text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
-                {t("publicGroup")}
-              </DropdownMenuLabel>
-              {publicWorkspaces.map((ws) => (
-                <DropdownMenuItem
-                  key={ws.slug}
-                  onSelect={() => onSelect(ws.slug)}
-                  className="gap-2"
-                >
-                  <span className="truncate">{ws.title}</span>
-                  <WorkspaceBadge workspace={ws} />
-                </DropdownMenuItem>
-              ))}
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+          {t("switch")}
+          <ChevronDown className="size-3.5 opacity-70" aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={8} className="min-w-[16rem]">
+        {personalWorkspaces.length > 0 && (
+          <>
+            <DropdownMenuLabel className="text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+              {t("personalGroup")}
+            </DropdownMenuLabel>
+            {personalWorkspaces.map((ws) => (
+              <DropdownMenuItem
+                key={ws.slug}
+                onSelect={() => onSelect(ws.slug)}
+                className="gap-2"
+              >
+                <span className="truncate">{ws.title}</span>
+                <WorkspaceBadge workspace={ws} />
+              </DropdownMenuItem>
+            ))}
+          </>
+        )}
+        {personalWorkspaces.length > 0 && publicWorkspaces.length > 0 && (
+          <DropdownMenuSeparator />
+        )}
+        {publicWorkspaces.length > 0 && (
+          <>
+            <DropdownMenuLabel className="text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+              {t("publicGroup")}
+            </DropdownMenuLabel>
+            {publicWorkspaces.map((ws) => (
+              <DropdownMenuItem
+                key={ws.slug}
+                onSelect={() => onSelect(ws.slug)}
+                className="gap-2"
+              >
+                <span className="truncate">{ws.title}</span>
+                <WorkspaceBadge workspace={ws} />
+              </DropdownMenuItem>
+            ))}
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
@@ -188,20 +225,36 @@ function WorkspaceBadge({ workspace }: { workspace: Workspace }) {
   const t = useTranslations("segmentation.dashboard")
 
   if (workspace.is_featured) {
-    return (
-      <span className="ms-1 inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[0.6rem] font-medium uppercase tracking-wider text-primary">
-        {t("featuredBadge")}
-      </span>
-    )
+    return <Badge tone="primary">{t("featuredBadge")}</Badge>
   }
   if (workspace.is_default) {
-    return (
-      <span className="ms-1 inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[0.6rem] font-medium uppercase tracking-wider text-muted-foreground">
-        {t("defaultBadge")}
-      </span>
-    )
+    return <Badge tone="muted">{t("defaultBadge")}</Badge>
+  }
+  if (workspace.visibility === "public") {
+    return <Badge tone="muted">{t("publicBadge")}</Badge>
   }
   return null
+}
+
+function Badge({
+  tone,
+  children,
+}: {
+  tone: "primary" | "muted"
+  children: React.ReactNode
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2 py-0.5 text-[0.6rem] font-medium uppercase tracking-wider",
+        tone === "primary"
+          ? "bg-primary/10 text-primary"
+          : "bg-muted text-muted-foreground"
+      )}
+    >
+      {children}
+    </span>
+  )
 }
 
 function DashboardCard({

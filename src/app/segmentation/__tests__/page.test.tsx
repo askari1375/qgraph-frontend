@@ -105,6 +105,11 @@ describe("Segmentation index page — anonymous", () => {
 
     expect(getMyWorkspaceServerMock).not.toHaveBeenCalled()
     expect(listMyWorkspacesServerMock).not.toHaveBeenCalled()
+
+    // A single accessible workspace hides the Switch control.
+    expect(
+      screen.queryByRole("button", { name: /switch/i })
+    ).not.toBeInTheDocument()
   })
 
   it("renders the empty state when no public workspaces are available", async () => {
@@ -154,6 +159,48 @@ describe("Segmentation index page — authenticated", () => {
     )
     const tagsLink = screen.getByRole("link", { name: /open tags/i })
     expect(tagsLink).toHaveAttribute("href", "/segmentation/my-study/tags")
+
+    // The selected workspace is shown as an identity card with a Switch
+    // control (two accessible workspaces).
+    expect(screen.getByText("My Study")).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: /switch/i })
+    ).toBeInTheDocument()
+  })
+
+  it("shows the workspace description on the identity card when present", async () => {
+    getServerSessionMock.mockResolvedValue({
+      id: 1,
+      email: "u@example.com",
+      first_name: "",
+      last_name: "",
+    })
+    const described = {
+      ...DEFAULT_PERSONAL,
+      description: "My main study space for the Meccan surahs.",
+    }
+    getMyWorkspaceServerMock.mockResolvedValue(described)
+    listMyWorkspacesServerMock.mockResolvedValue([described])
+    getFeaturedWorkspaceMock.mockRejectedValue(new Error("not configured"))
+    listPublicWorkspacesMock.mockResolvedValue({
+      count: 0,
+      next: null,
+      previous: null,
+      results: [],
+    })
+
+    const element = await SegmentationIndexPage({
+      searchParams: Promise.resolve({}),
+    })
+    renderWithProviders(element)
+
+    expect(
+      screen.getByText("My main study space for the Meccan surahs.")
+    ).toBeInTheDocument()
+    // Only one accessible workspace → no Switch control.
+    expect(
+      screen.queryByRole("button", { name: /switch/i })
+    ).not.toBeInTheDocument()
   })
 
   it("honors ?workspace= when it matches an accessible workspace", async () => {
