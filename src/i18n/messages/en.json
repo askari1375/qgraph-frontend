@@ -255,6 +255,9 @@
         "savedToast": "Tag updated.",
         "saveFailedToast": "Couldn't update the tag. Try again."
       },
+      "customColor": {
+        "triggerLabel": "Custom color"
+      },
       "deleteDialog": {
         "title": "Delete this tag?",
         "body": "The tag and its assignments to segments will be removed. This can't be undone.",
