@@ -17,24 +17,6 @@ export const getFeaturedWorkspace = cache(async (): Promise<Workspace> => {
   return res.data
 })
 
-/**
- * @deprecated Use {@link listPublicWorkspaceVersions} for public workspaces or
- * {@link listWorkspaceVersions} for the user's own workspaces. This function
- * will be removed once the workspace-aware migration completes.
- */
-export const listSegmentationVersions = cache(
-  async (
-    slug: string,
-    params: ListSegmentationVersionsParams = {}
-  ): Promise<Paginated<SegmentationVersion>> => {
-    const res = await apiClient.get<Paginated<SegmentationVersion>>(
-      SEGMENTATION_PATHS.publicWorkspaceVersions(slug),
-      { params }
-    )
-    return res.data
-  }
-)
-
 export const listPublicWorkspaces = cache(
   async (
     params: ListWorkspacesParams = {}

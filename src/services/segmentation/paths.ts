@@ -13,8 +13,6 @@ export const SEGMENTATION_PATHS = {
     `/api/v1/segmentation/public/segmentation-versions/${publicId}/tags/`,
   currentVersion: (surahNumber: number) =>
     `/api/v1/segmentation/me/surahs/${surahNumber}/current-version/`,
-  savePersonalSnapshot:
-    "/api/v1/segmentation/me/segmentation-versions/save-snapshot/",
   ownerVersion: (publicId: string) =>
     `/api/v1/segmentation/segmentation-versions/${publicId}/`,
   ownerVersionSegments: (publicId: string) =>
