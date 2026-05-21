@@ -1,4 +1,3 @@
-import { ArrowLeft } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -16,6 +15,7 @@ import {
 } from "@/features/quran/lib/constants"
 import { parseSurahNumber } from "@/features/quran/lib/parse"
 import { AuthenticatedSegmentationShell } from "@/features/segmentation/components/authenticated-segmentation-shell"
+import { BackLink } from "@/features/segmentation/components/back-link"
 import { NewDraftEditor } from "@/features/segmentation/components/new-draft-editor"
 import { NewDraftLauncher } from "@/features/segmentation/components/new-draft-launcher"
 import { OverviewModeShell } from "@/features/segmentation/components/overview-mode-shell"
@@ -168,17 +168,12 @@ export default async function WorkspaceSurahPage({
           aria-labelledby={`surah-${data.number}-name`}
           className={`mx-auto ${containerWidth} px-6 pb-20`}
         >
-          <Link
+          <BackLink
             href={surahsBasePath}
-            aria-label={t("backToSurahsAria")}
-            className="group mt-6 inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.22em] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm"
-          >
-            <ArrowLeft
-              aria-hidden
-              className="size-3 transition-transform group-hover:-translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:translate-x-0.5"
-            />
-            {t("backToSurahs")}
-          </Link>
+            label={t("backToSurahs")}
+            ariaLabel={t("backToSurahsAria")}
+            className="mt-6"
+          />
           <SurahHeader surah={data} i18nNamespace="segmentation.reader" />
           {showBismillah ? <Bismillah /> : null}
 
@@ -272,17 +267,12 @@ async function renderOwnerSurahPage({
           aria-labelledby={`surah-${data.number}-name`}
           className={`mx-auto ${containerWidth} px-6 pb-20`}
         >
-          <Link
+          <BackLink
             href={surahsBasePath}
-            aria-label={t("backToSurahsAria")}
-            className="group mt-6 inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.22em] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm"
-          >
-            <ArrowLeft
-              aria-hidden
-              className="size-3 transition-transform group-hover:-translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:translate-x-0.5"
-            />
-            {t("backToSurahs")}
-          </Link>
+            label={t("backToSurahs")}
+            ariaLabel={t("backToSurahsAria")}
+            className="mt-6"
+          />
           <SurahHeader surah={data} i18nNamespace="segmentation.reader" />
           {showBismillah ? <Bismillah /> : null}
 

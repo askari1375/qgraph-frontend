@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { Separator } from "@/components/ui/separator"
 import { SURAH_COUNT } from "@/features/quran/lib/constants"
+import { BackLink } from "@/features/segmentation/components/back-link"
 import { WorkspaceNotFound } from "@/features/segmentation/components/workspace-not-found"
 import { WorkspaceSurahPicker } from "@/features/segmentation/components/workspace-surah-picker"
 import { listSurahs, type Surah } from "@/services/quran"
@@ -22,6 +23,8 @@ type PickerData = {
   kicker: string
   title: string
   subtitle: string
+  backToDashboardLabel: string
+  backToDashboardAria: string
 }
 
 async function loadPublicPicker(
@@ -48,6 +51,8 @@ async function loadPublicPicker(
     kicker: t("pickerKicker", { workspace: workspaceTitle }),
     title: t("pickerTitle"),
     subtitle: t("pickerSubtitle"),
+    backToDashboardLabel: t("backToDashboard"),
+    backToDashboardAria: t("backToDashboardAria"),
   }
 }
 
@@ -67,6 +72,8 @@ async function loadOwnerPicker(
     kicker: t("ownerPickerKicker", { workspace: workspaceTitle }),
     title: t("ownerPickerTitle"),
     subtitle: t("ownerPickerSubtitle"),
+    backToDashboardLabel: t("backToDashboard"),
+    backToDashboardAria: t("backToDashboardAria"),
   }
 }
 
@@ -93,11 +100,20 @@ export default async function WorkspaceSurahsPage({
       ? await loadOwnerPicker(resolved.workspace.slug, resolved.workspace.title)
       : await loadPublicPicker(resolved.workspace.slug, resolved.workspace.title)
 
+  const dashboardHref = `/segmentation?workspace=${encodeURIComponent(resolved.workspace.slug)}`
+
   return (
     <>
       <SiteHeader />
       <main className="flex-1">
-        <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 pt-20 pb-10 text-center md:pt-28">
+        <div className="mx-auto max-w-3xl px-6 pt-6">
+          <BackLink
+            href={dashboardHref}
+            label={data.backToDashboardLabel}
+            ariaLabel={data.backToDashboardAria}
+          />
+        </div>
+        <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 pt-10 pb-10 text-center md:pt-16">
           <span className="inline-flex items-center gap-3 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
             <BrandOrnament className="size-2.5 opacity-70" />
             <span>{data.kicker}</span>

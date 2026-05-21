@@ -85,7 +85,7 @@ describe("Segmentation index page — anonymous", () => {
       results: [FEATURED],
     })
 
-    const element = await SegmentationIndexPage()
+    const element = await SegmentationIndexPage({ searchParams: Promise.resolve({}) })
     renderWithProviders(element)
 
     expect(
@@ -117,7 +117,7 @@ describe("Segmentation index page — anonymous", () => {
       results: [],
     })
 
-    const element = await SegmentationIndexPage()
+    const element = await SegmentationIndexPage({ searchParams: Promise.resolve({}) })
     renderWithProviders(element)
 
     expect(
@@ -144,7 +144,7 @@ describe("Segmentation index page — authenticated", () => {
       results: [FEATURED],
     })
 
-    const element = await SegmentationIndexPage()
+    const element = await SegmentationIndexPage({ searchParams: Promise.resolve({}) })
     renderWithProviders(element)
 
     const surahsLink = screen.getByRole("link", { name: /open surahs/i })
@@ -154,5 +154,63 @@ describe("Segmentation index page — authenticated", () => {
     )
     const tagsLink = screen.getByRole("link", { name: /open tags/i })
     expect(tagsLink).toHaveAttribute("href", "/segmentation/my-study/tags")
+  })
+
+  it("honors ?workspace= when it matches an accessible workspace", async () => {
+    getServerSessionMock.mockResolvedValue({
+      id: 1,
+      email: "u@example.com",
+      first_name: "",
+      last_name: "",
+    })
+    getMyWorkspaceServerMock.mockResolvedValue(DEFAULT_PERSONAL)
+    listMyWorkspacesServerMock.mockResolvedValue([DEFAULT_PERSONAL])
+    getFeaturedWorkspaceMock.mockResolvedValue(FEATURED)
+    listPublicWorkspacesMock.mockResolvedValue({
+      count: 1,
+      next: null,
+      previous: null,
+      results: [FEATURED],
+    })
+
+    const element = await SegmentationIndexPage({
+      searchParams: Promise.resolve({ workspace: FEATURED.slug }),
+    })
+    renderWithProviders(element)
+
+    const surahsLink = screen.getByRole("link", { name: /open surahs/i })
+    expect(surahsLink).toHaveAttribute(
+      "href",
+      `/segmentation/${FEATURED.slug}/surahs`
+    )
+  })
+
+  it("ignores ?workspace= when the slug isn't accessible", async () => {
+    getServerSessionMock.mockResolvedValue({
+      id: 1,
+      email: "u@example.com",
+      first_name: "",
+      last_name: "",
+    })
+    getMyWorkspaceServerMock.mockResolvedValue(DEFAULT_PERSONAL)
+    listMyWorkspacesServerMock.mockResolvedValue([DEFAULT_PERSONAL])
+    getFeaturedWorkspaceMock.mockResolvedValue(FEATURED)
+    listPublicWorkspacesMock.mockResolvedValue({
+      count: 1,
+      next: null,
+      previous: null,
+      results: [FEATURED],
+    })
+
+    const element = await SegmentationIndexPage({
+      searchParams: Promise.resolve({ workspace: "ghost-slug" }),
+    })
+    renderWithProviders(element)
+
+    const surahsLink = screen.getByRole("link", { name: /open surahs/i })
+    expect(surahsLink).toHaveAttribute(
+      "href",
+      "/segmentation/my-study/surahs"
+    )
   })
 })

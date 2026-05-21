@@ -103,7 +103,7 @@
       "toggleSegmentTheme": "Toggle segment theme",
       "bismillahLabel": "Bismillah",
       "ayahScreenReaderLabel": "Ayah {ayah} of surah {surah}",
-      "backToIndex": "← All surahs",
+      "backToIndex": "All surahs",
       "indexLinkLabel": "All surahs",
       "indexLinkAria": "Back to the surah index",
       "gapBlockLabel": "Ayahs not part of any segment",
@@ -316,7 +316,7 @@
     "empty": {
       "title": "No segmentation yet.",
       "body": "There's no public segmentation available for this surah right now.",
-      "backToIndex": "← All surahs"
+      "backToIndex": "All surahs"
     },
     "error": {
       "title": "Couldn't load this segmentation.",
@@ -377,8 +377,10 @@
       "hasVersionBadge": "In workspace",
       "emptyPickerTitle": "No segmentations yet.",
       "emptyPickerBody": "This workspace doesn't have an active segmentation for any surah.",
-      "backToSurahs": "← All surahs",
+      "backToSurahs": "All surahs",
       "backToSurahsAria": "Back to this workspace's surahs",
+      "backToDashboard": "Workspaces",
+      "backToDashboardAria": "Back to the segmentation dashboard",
       "noActiveVersionTitle": "No active version here.",
       "noActiveVersionBody": "This workspace doesn't have an active segmentation for this surah yet.",
       "backToDashboardCta": "Back to workspaces"
@@ -576,7 +578,7 @@
       "ayahStreamLabel": "Ayahs",
       "bismillahLabel": "Bismillah",
       "ayahScreenReaderLabel": "Ayah {ayah} of surah {surah}",
-      "backToIndex": "← All surahs",
+      "backToIndex": "All surahs",
       "indexLinkLabel": "All surahs",
       "indexLinkAria": "Back to the surah index"
     },

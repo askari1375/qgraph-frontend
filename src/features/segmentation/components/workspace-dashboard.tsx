@@ -3,7 +3,8 @@
 import { ArrowRight, ChevronDown, Hash, Library } from "lucide-react"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useMemo } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -35,15 +36,27 @@ export function WorkspaceDashboard({
   initialSelectedSlug,
 }: WorkspaceDashboardProps) {
   const t = useTranslations("segmentation.dashboard")
+  const router = useRouter()
+  const searchParams = useSearchParams()
 
   const allWorkspaces = useMemo(
     () => [...personalWorkspaces, ...publicWorkspaces],
     [personalWorkspaces, publicWorkspaces]
   )
 
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(
-    initialSelectedSlug
-  )
+  const urlSlug = searchParams.get("workspace")
+  const selectedSlug = useMemo(() => {
+    if (urlSlug && allWorkspaces.some((w) => w.slug === urlSlug)) {
+      return urlSlug
+    }
+    return initialSelectedSlug
+  }, [urlSlug, allWorkspaces, initialSelectedSlug])
+
+  const handleSelect = (slug: string) => {
+    const params = new URLSearchParams(searchParams.toString())
+    params.set("workspace", slug)
+    router.replace(`/segmentation?${params.toString()}`, { scroll: false })
+  }
 
   const selected = useMemo(
     () => allWorkspaces.find((w) => w.slug === selectedSlug) ?? null,
@@ -67,7 +80,7 @@ export function WorkspaceDashboard({
         selected={selected}
         personalWorkspaces={personalWorkspaces}
         publicWorkspaces={publicWorkspaces}
-        onSelect={setSelectedSlug}
+        onSelect={handleSelect}
       />
 
       <div className="grid gap-4 sm:grid-cols-2">

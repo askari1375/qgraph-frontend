@@ -103,7 +103,7 @@
       "toggleSegmentTheme": "نمایش/پنهان‌سازی موضوع بخش",
       "bismillahLabel": "بسم‌الله",
       "ayahScreenReaderLabel": "آیه‌ی {ayah} از سوره‌ی {surah}",
-      "backToIndex": "→ همه‌ی سوره‌ها",
+      "backToIndex": "همه‌ی سوره‌ها",
       "indexLinkLabel": "همه‌ی سوره‌ها",
       "indexLinkAria": "بازگشت به فهرست سوره‌ها",
       "gapBlockLabel": "آیات خارج از بخش‌بندی",
@@ -316,7 +316,7 @@
     "empty": {
       "title": "هنوز بخش‌بندی‌ای وجود ندارد.",
       "body": "در حال حاضر بخش‌بندی عمومی‌ای برای این سوره موجود نیست.",
-      "backToIndex": "→ همه‌ی سوره‌ها"
+      "backToIndex": "همه‌ی سوره‌ها"
     },
     "error": {
       "title": "بارگیری بخش‌بندی ممکن نشد.",
@@ -377,8 +377,10 @@
       "hasVersionBadge": "در فضای کاری",
       "emptyPickerTitle": "هنوز بخش‌بندی‌ای ثبت نشده است.",
       "emptyPickerBody": "این فضای کاری برای هیچ سوره‌ای بخش‌بندی فعال ندارد.",
-      "backToSurahs": "← همه‌ی سوره‌ها",
+      "backToSurahs": "همه‌ی سوره‌ها",
       "backToSurahsAria": "بازگشت به سوره‌های این فضای کاری",
+      "backToDashboard": "فضاهای کاری",
+      "backToDashboardAria": "بازگشت به داشبورد بخش‌بندی",
       "noActiveVersionTitle": "نسخه‌ی فعالی وجود ندارد.",
       "noActiveVersionBody": "این فضای کاری هنوز برای این سوره بخش‌بندی فعالی ندارد.",
       "backToDashboardCta": "بازگشت به فضاهای کاری"
@@ -576,7 +578,7 @@
       "ayahStreamLabel": "آیات",
       "bismillahLabel": "بسم‌الله",
       "ayahScreenReaderLabel": "آیه‌ی {ayah} از سوره‌ی {surah}",
-      "backToIndex": "→ فهرست سوره‌ها",
+      "backToIndex": "فهرست سوره‌ها",
       "indexLinkLabel": "فهرست سوره‌ها",
       "indexLinkAria": "بازگشت به فهرست سوره‌ها"
     },

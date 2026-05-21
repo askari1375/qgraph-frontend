@@ -4,6 +4,7 @@ import { BrandOrnament } from "@/components/brand-mark"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { Separator } from "@/components/ui/separator"
+import { BackLink } from "@/features/segmentation/components/back-link"
 import { WorkspaceNotFound } from "@/features/segmentation/components/workspace-not-found"
 import { WorkspaceTagsManager } from "@/features/segmentation/components/workspace-tags-manager"
 import { WorkspaceTagsReadOnly } from "@/features/segmentation/components/workspace-tags-read-only"
@@ -33,7 +34,21 @@ export default async function WorkspaceTagsPage({
     )
   }
 
-  const t = await getTranslations("segmentation.tagsPage")
+  const [t, tReader] = await Promise.all([
+    getTranslations("segmentation.tagsPage"),
+    getTranslations("segmentation.workspaceReader"),
+  ])
+
+  const dashboardHref = `/segmentation?workspace=${encodeURIComponent(resolved.workspace.slug)}`
+  const backToDashboard = (
+    <div className="mx-auto max-w-3xl px-6 pt-6">
+      <BackLink
+        href={dashboardHref}
+        label={tReader("backToDashboard")}
+        ariaLabel={tReader("backToDashboardAria")}
+      />
+    </div>
+  )
 
   if (resolved.access === "owner") {
     const tags = await listWorkspaceTagsServer(resolved.workspace.slug)
@@ -41,7 +56,8 @@ export default async function WorkspaceTagsPage({
       <>
         <SiteHeader />
         <main className="flex-1">
-          <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 pt-20 pb-10 text-center md:pt-28">
+          {backToDashboard}
+          <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 pt-10 pb-10 text-center md:pt-16">
             <span className="inline-flex items-center gap-3 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
               <BrandOrnament className="size-2.5 opacity-70" />
               <span>
@@ -74,7 +90,8 @@ export default async function WorkspaceTagsPage({
     <>
       <SiteHeader />
       <main className="flex-1">
-        <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 pt-20 pb-10 text-center md:pt-28">
+        {backToDashboard}
+        <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 pt-10 pb-10 text-center md:pt-16">
           <span className="inline-flex items-center gap-3 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
             <BrandOrnament className="size-2.5 opacity-70" />
             <span>

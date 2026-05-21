@@ -115,11 +115,27 @@ function dedupeBySlug(workspaces: Workspace[]): Workspace[] {
   return out
 }
 
-export default async function SegmentationIndexPage() {
-  const [t, dashboard] = await Promise.all([
+type SearchParams = Promise<{ workspace?: string }>
+
+export default async function SegmentationIndexPage({
+  searchParams,
+}: {
+  searchParams: SearchParams
+}) {
+  const [search, t, dashboard] = await Promise.all([
+    searchParams,
     getTranslations("segmentation.dashboard"),
     loadDashboard(),
   ])
+
+  const accessibleSlugs = new Set<string>([
+    ...dashboard.personal.map((w) => w.slug),
+    ...dashboard.publicWorkspaces.map((w) => w.slug),
+  ])
+  const initialSelectedSlug =
+    search.workspace && accessibleSlugs.has(search.workspace)
+      ? search.workspace
+      : dashboard.initialSelectedSlug
 
   return (
     <>
@@ -144,7 +160,7 @@ export default async function SegmentationIndexPage() {
           <WorkspaceDashboard
             personalWorkspaces={dashboard.personal}
             publicWorkspaces={dashboard.publicWorkspaces}
-            initialSelectedSlug={dashboard.initialSelectedSlug}
+            initialSelectedSlug={initialSelectedSlug}
           />
         </section>
       </main>
