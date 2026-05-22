@@ -13,9 +13,10 @@ import {
 } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
 import type { Ayah } from "@/services/quran"
-import type { SegmentationVersion } from "@/services/segmentation"
+import type { SegmentationVersion, Tag } from "@/services/segmentation"
 
 import { useEditorSession } from "../hooks/use-editor-session"
+import { useWorkspaceTags } from "../hooks/use-workspace-tags"
 import type { SegmentBlock } from "../lib/group-segments"
 
 import { OverviewModeShell } from "./overview-mode-shell"
@@ -32,6 +33,7 @@ export function AuthenticatedSegmentationShell({
   currentVersion,
   source,
   workspaceSlug,
+  initialTags,
   readBody,
 }: {
   isOverview: boolean
@@ -42,6 +44,7 @@ export function AuthenticatedSegmentationShell({
   currentVersion: SegmentationVersion
   source?: "personal" | "featured"
   workspaceSlug: string
+  initialTags: Tag[]
   readBody: ReactNode
 }) {
   const t = useTranslations("segmentation")
@@ -67,7 +70,12 @@ export function AuthenticatedSegmentationShell({
     return max
   }, [surahAyahCount, ayahsBySurahNumber])
 
-  const session = useEditorSession({ blocks, ayahCount })
+  const tagsQuery = useWorkspaceTags(workspaceSlug, initialTags)
+  const availableTags = tagsQuery.data ?? []
+
+  // Customizing the current version preserves its existing tags (filtered to
+  // tags that still belong to this workspace).
+  const session = useEditorSession({ blocks, ayahCount, sourceTags: availableTags })
   const [mobileOpen, setMobileOpen] = useState(false)
 
   if (session.isEditing) {
@@ -77,6 +85,7 @@ export function AuthenticatedSegmentationShell({
         currentVersion={currentVersion}
         ayahsBySurahNumber={ayahsBySurahNumber}
         workspaceSlug={workspaceSlug}
+        availableTags={availableTags}
       />
     )
   }

@@ -2,11 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 
+import type { Tag } from "@/services/segmentation"
+
 import type { SegmentBlock } from "../lib/group-segments"
 import {
+  assignTagToSegment,
   blocksToEditorSegments,
   mergeWithNext,
   mergeWithPrevious,
+  removeTagFromSegment,
+  reorderSegmentTags,
   setSegmentSummary,
   setSegmentTitle,
   splitSegment,
@@ -25,18 +30,23 @@ export type EditorSession = {
   mergeWithNext: (index: number) => void
   updateTitle: (index: number, title: string) => void
   updateSummary: (index: number, summary: string) => void
+  assignTag: (index: number, tag: Tag) => void
+  removeTag: (index: number, tagPublicId: string) => void
+  reorderTags: (index: number, fromIdx: number, toIdx: number) => void
 }
 
 export function useEditorSession({
   blocks,
   ayahCount,
+  sourceTags,
 }: {
   blocks: SegmentBlock[]
   ayahCount: number
+  sourceTags?: Tag[]
 }): EditorSession {
   const initialSegments = useMemo(
-    () => blocksToEditorSegments(blocks, ayahCount),
-    [blocks, ayahCount]
+    () => blocksToEditorSegments(blocks, ayahCount, sourceTags),
+    [blocks, ayahCount, sourceTags]
   )
   const [isEditing, setIsEditing] = useState(false)
   const [editorSegments, setEditorSegments] =
@@ -60,16 +70,13 @@ export function useEditorSession({
     setIsDirty(true)
   }, [])
 
-  const splitAt = useCallback(
-    (index: number, atAyahNumber: number) => {
-      setEditorSegments((prev) => {
-        const next = splitSegment(prev, index, atAyahNumber)
-        if (next !== prev) setIsDirty(true)
-        return next
-      })
-    },
-    []
-  )
+  const splitAt = useCallback((index: number, atAyahNumber: number) => {
+    setEditorSegments((prev) => {
+      const next = splitSegment(prev, index, atAyahNumber)
+      if (next !== prev) setIsDirty(true)
+      return next
+    })
+  }, [])
 
   const mergeWithPrev = useCallback((index: number) => {
     setEditorSegments((prev) => {
@@ -103,6 +110,33 @@ export function useEditorSession({
     })
   }, [])
 
+  const assignTag = useCallback((index: number, tag: Tag) => {
+    setEditorSegments((prev) => {
+      const next = assignTagToSegment(prev, index, tag)
+      if (next !== prev) setIsDirty(true)
+      return next
+    })
+  }, [])
+
+  const removeTag = useCallback((index: number, tagPublicId: string) => {
+    setEditorSegments((prev) => {
+      const next = removeTagFromSegment(prev, index, tagPublicId)
+      if (next !== prev) setIsDirty(true)
+      return next
+    })
+  }, [])
+
+  const reorderTags = useCallback(
+    (index: number, fromIdx: number, toIdx: number) => {
+      setEditorSegments((prev) => {
+        const next = reorderSegmentTags(prev, index, fromIdx, toIdx)
+        if (next !== prev) setIsDirty(true)
+        return next
+      })
+    },
+    []
+  )
+
   useEffect(() => {
     if (!isDirty) return
     const handler = (event: BeforeUnloadEvent) => {
@@ -125,5 +159,8 @@ export function useEditorSession({
     mergeWithNext: mergeWithNextFn,
     updateTitle,
     updateSummary,
+    assignTag,
+    removeTag,
+    reorderTags,
   }
 }

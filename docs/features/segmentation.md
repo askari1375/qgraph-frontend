@@ -26,6 +26,14 @@ an empty state with a link back to the index.
 | `src/features/segmentation/lib/view-param.ts` | Parses `view=reader|overview`. |
 | `src/features/segmentation/components/segmented-ayah-stream.tsx` | Reader-mode stream. |
 | `src/features/segmentation/components/segment-card.tsx` | Collapsible segment card with tags, theme, and ayahs. |
+| `src/features/segmentation/components/segmentation-editor.tsx` | Editor: DnD context, palette layout, and per-segment cards. |
+| `src/features/segmentation/components/tag-palette.tsx` | Draggable workspace-tag palette (side rail + bottom sheet). |
+| `src/features/segmentation/components/editor-segment-tags.tsx` | Per-segment droppable zone, sortable chips, and add-tag popover. |
+| `src/features/segmentation/components/tag-chip.tsx` | Shared tinted tag pill primitive. |
+| `src/features/segmentation/components/color-picker.tsx` | Reusable preset + custom hex color picker. |
+| `src/features/segmentation/components/tag-create-form.tsx` | Shared create-tag form body (editor inline create). |
+| `src/features/segmentation/hooks/use-workspace-tags.ts` | Shared workspace-tags query + create mutation. |
+| `src/features/segmentation/lib/pick-segment-color.ts` | Centralized "which tag drives the color" rule. |
 | `src/features/segmentation/components/theme-spine.tsx` | Scroll navigation spine for reader mode. |
 | `src/features/segmentation/components/segmentation-toolbar.tsx` | Mode toggle, version picker, and overview controls. |
 | `src/features/segmentation/components/overview-mode-shell.tsx` | Overview content-mode and translation-source orchestration. |
@@ -147,11 +155,43 @@ center after zooming.
 
 ## Styling And Color
 
-Segment color comes from the first colored tag via `pickSegmentColor()`.
-`hexToSegmentColors()` converts backend hex colors into light/dark CSS variable
-sets used by segment cards, overview cards, and the spine.
+Segment color comes from the first colored tag. The rule lives in one place,
+`src/features/segmentation/lib/pick-segment-color.ts`:
+
+- `pickPrimaryTag(tags)` — the first tag carrying a color (order is meaningful).
+- `pickTagsColor(tags)` — that tag's hex, or `null`.
+- `pickSegmentColor(segment)` — convenience wrapper over `segment.tags`.
+
+Reader cards, overview cards, the spine, and the editor all derive color through
+these helpers, so changing the "which tag wins" rule changes it everywhere.
+`hexToSegmentColors()` (`src/lib/color.ts`) converts a backend hex color into the
+light/dark `--seg-*` CSS variables consumed by `globals.css`. The shared
+`TagChip` (`components/tag-chip.tsx`) is the single tinted-pill primitive.
 
 If a segment has no valid tag color, it falls back to neutral styling.
+
+## Editor: Tag Assignment
+
+In owner workspaces the segment editor (`segmentation-editor.tsx`) lets users
+assign workspace tags to segments while creating or editing. Assignment is local
+editor state until save — there is no per-segment assign endpoint; the chosen tag
+`public_id`s ship in the `save-snapshot` payload (`SnapshotSegment.tags`).
+
+- **Palette:** `tag-palette.tsx` lists the workspace's tags as a sticky side rail
+  on large screens and a bottom `Sheet` on small ones, with an inline create
+  entry (`create-tag-popover.tsx` → shared `tag-create-form.tsx`).
+- **Assign:** drag a palette chip onto a segment (`@dnd-kit/core`), or use a
+  segment's "Add tag" popover (`editor-segment-tags.tsx`) — the keyboard- and
+  mobile-friendly path that also offers inline create with auto-assign.
+- **Reorder / remove:** a segment's chips are sortable (`@dnd-kit/sortable`);
+  the first chip drives the segment color. Each chip has a remove control.
+- **Tag carry-over:** customizing the current version preserves its existing
+  tags (filtered to tags still in the workspace via `blocksToEditorSegments`'s
+  `sourceTags`). New drafts start untagged, matching the new-draft copy.
+- Workspace tags load through `useWorkspaceTags` (shared query key with the tags
+  page, so inline-created tags appear in both); editor routes server-prefetch
+  them as `initialTags`. Editing a tagged version now preserves its tags on save
+  (previously the editor sent an empty `tags` array).
 
 ## Tests
 
@@ -173,6 +213,9 @@ backend does not yet cover segmentation E2E.
 - Overview text fit depends on rendered measurements and font readiness.
 - Overview has passive `data-*` inspection attributes; noisy lifecycle logs
   should not be committed.
-- Do not add client-side mutation/editing assumptions; current routes read
-  public segmentation versions only.
-- Keep all controls translated and usable in Farsi RTL.
+- Public reader/overview routes are read-only; editing/tag assignment exists only
+  in owner workspace routes (`/segmentation/[slug]/surahs/[surah]`) and saves via
+  `save-snapshot` (immutable new version), never a per-segment mutation endpoint.
+- Tag assignment order is meaningful (first tag = color); never silently reorder.
+- Keep all controls translated and usable in Farsi RTL, including drag handles,
+  remove buttons, and the mobile palette sheet.

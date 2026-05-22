@@ -10,10 +10,12 @@ import { renderWithProviders, screen } from "../../../../../../../tests/test-uti
 
 const resolveWorkspaceServerMock = vi.fn()
 const listWorkspaceVersionsServerMock = vi.fn()
+const listWorkspaceTagsServerMock = vi.fn()
 vi.mock("@/services/segmentation/workspaces.server", () => ({
   resolveWorkspaceServer: (slug: string) => resolveWorkspaceServerMock(slug),
   listWorkspaceVersionsServer: (slug: string, params: unknown) =>
     listWorkspaceVersionsServerMock(slug, params),
+  listWorkspaceTagsServer: (slug: string) => listWorkspaceTagsServerMock(slug),
 }))
 
 const listPublicWorkspaceVersionsMock = vi.fn()
@@ -192,6 +194,8 @@ beforeEach(() => {
   resolveWorkspaceServerMock.mockReset()
   listPublicWorkspaceVersionsMock.mockReset()
   listWorkspaceVersionsServerMock.mockReset()
+  listWorkspaceTagsServerMock.mockReset()
+  listWorkspaceTagsServerMock.mockResolvedValue([])
   getSurahMock.mockReset()
   getAllSurahAyahsMock.mockReset()
   loadSegmentationMock.mockReset()

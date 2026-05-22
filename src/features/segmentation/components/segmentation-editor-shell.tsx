@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import type { Ayah } from "@/services/quran"
 import type {
   SegmentationVersion,
+  Tag,
   WorkspaceSnapshotPayload,
 } from "@/services/segmentation"
 
@@ -24,11 +25,13 @@ export function SegmentationEditorShell({
   currentVersion,
   ayahsBySurahNumber,
   workspaceSlug,
+  availableTags,
 }: {
   session: EditorSession
   currentVersion: SegmentationVersion
   ayahsBySurahNumber: Map<number, Ayah>
   workspaceSlug: string
+  availableTags: Tag[]
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -52,7 +55,7 @@ export function SegmentationEditorShell({
         end_ayah_number: seg.endAyahNumber,
         title: seg.title || undefined,
         summary: seg.summary || undefined,
-        tags: [],
+        tags: seg.tags.map((tag) => tag.public_id),
       })),
     }
     saveMutation.mutate(payload, {
@@ -104,12 +107,17 @@ export function SegmentationEditorShell({
       <SegmentationEditor
         editorSegments={session.editorSegments}
         ayahsBySurahNumber={ayahsBySurahNumber}
+        availableTags={availableTags}
+        workspaceSlug={workspaceSlug}
         actions={{
           onSplit: session.splitAt,
           onMergeWithPrev: session.mergeWithPrev,
           onMergeWithNext: session.mergeWithNext,
           onUpdateTitle: session.updateTitle,
           onUpdateSummary: session.updateSummary,
+          onAssignTag: session.assignTag,
+          onRemoveTag: session.removeTag,
+          onReorderTags: session.reorderTags,
         }}
       />
     </>

@@ -8,10 +8,11 @@ import toast from "react-hot-toast"
 
 import { Button } from "@/components/ui/button"
 import type { Ayah } from "@/services/quran"
-import type { WorkspaceSnapshotPayload } from "@/services/segmentation"
+import type { Tag, WorkspaceSnapshotPayload } from "@/services/segmentation"
 
 import { useEditorSession } from "../hooks/use-editor-session"
 import { useSaveWorkspaceSnapshot } from "../hooks/use-save-workspace-snapshot"
+import { useWorkspaceTags } from "../hooks/use-workspace-tags"
 import { workspaceVersionsQueryKey } from "../hooks/use-workspace-versions"
 import { autoDraftTitle } from "../lib/auto-draft-title"
 import type { SegmentBlock } from "../lib/group-segments"
@@ -24,6 +25,7 @@ export function NewDraftEditor({
   surahAyahCount,
   ayahs,
   initialBlocks,
+  initialTags,
   sourcePublicId,
   backHref,
 }: {
@@ -32,6 +34,7 @@ export function NewDraftEditor({
   surahAyahCount: number
   ayahs: Ayah[]
   initialBlocks: SegmentBlock[]
+  initialTags: Tag[]
   sourcePublicId: string | null
   backHref: string
 }) {
@@ -47,10 +50,15 @@ export function NewDraftEditor({
     return map
   }, [ayahs])
 
+  // New drafts intentionally start without tags (a source from another
+  // workspace/version is not carried), but assignment is available in-editor.
   const session = useEditorSession({
     blocks: initialBlocks,
     ayahCount: surahAyahCount,
   })
+
+  const tagsQuery = useWorkspaceTags(workspaceSlug, initialTags)
+  const availableTags = tagsQuery.data ?? []
 
   useEffect(() => {
     session.enter()
@@ -66,7 +74,7 @@ export function NewDraftEditor({
         end_ayah_number: seg.endAyahNumber,
         title: seg.title || undefined,
         summary: seg.summary || undefined,
-        tags: [],
+        tags: seg.tags.map((tag) => tag.public_id),
       })),
     [session.editorSegments]
   )
@@ -134,12 +142,17 @@ export function NewDraftEditor({
       <SegmentationEditor
         editorSegments={session.editorSegments}
         ayahsBySurahNumber={ayahsBySurahNumber}
+        availableTags={availableTags}
+        workspaceSlug={workspaceSlug}
         actions={{
           onSplit: session.splitAt,
           onMergeWithPrev: session.mergeWithPrev,
           onMergeWithNext: session.mergeWithNext,
           onUpdateTitle: session.updateTitle,
           onUpdateSummary: session.updateSummary,
+          onAssignTag: session.assignTag,
+          onRemoveTag: session.removeTag,
+          onReorderTags: session.reorderTags,
         }}
       />
     </>

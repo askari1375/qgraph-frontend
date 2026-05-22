@@ -38,6 +38,7 @@ import {
   type SegmentationVersion,
 } from "@/services/segmentation"
 import {
+  listWorkspaceTagsServer,
   listWorkspaceVersionsServer,
   resolveWorkspaceServer,
 } from "@/services/segmentation/workspaces.server"
@@ -233,7 +234,7 @@ async function renderOwnerSurahPage({
   const view = parseView(rawView)
   const isOverview = view === VIEW_OVERVIEW
 
-  const [data, t, tEditor, versions] = await Promise.all([
+  const [data, t, tEditor, versions, tags] = await Promise.all([
     getSurah(surahNumber),
     getTranslations("segmentation.workspaceReader"),
     getTranslations("segmentation.editor"),
@@ -241,6 +242,7 @@ async function renderOwnerSurahPage({
       surah_number: surahNumber,
       ordering: "-updated_at",
     }),
+    listWorkspaceTagsServer(slug),
   ])
 
   const active = versions.find((v) => v.status === "active") ?? null
@@ -286,6 +288,7 @@ async function renderOwnerSurahPage({
               currentVersion={currentVersion}
               source="personal"
               workspaceSlug={slug}
+              initialTags={tags}
               readBody={<SegmentedAyahStream blocks={result.blocks} />}
             />
           ) : (
@@ -335,6 +338,8 @@ async function renderNewDraftPage({
     ayahs = await getAllSurahAyahs(surahNumber)
   }
 
+  const initialTags = await listWorkspaceTagsServer(slug)
+
   const surahsBasePath = `/segmentation/${slug}/surahs`
   return (
     <>
@@ -351,6 +356,7 @@ async function renderNewDraftPage({
             surahAyahCount={ayahCount}
             ayahs={ayahs}
             initialBlocks={initialBlocks}
+            initialTags={initialTags}
             sourcePublicId={sourcePublicId}
             backHref={surahsBasePath}
           />

@@ -217,7 +217,23 @@
       "newDraftHint": "Pick a source for the new draft.",
       "newDraftEditingStatus": "New draft · changes are not saved",
       "newDraftSave": "Save draft",
-      "newDraftDiscard": "Discard"
+      "newDraftDiscard": "Discard",
+      "tags": {
+        "paletteLabel": "Workspace tags",
+        "workspaceScopeNote": "Tags belong to this workspace and are shared across every surah and version.",
+        "emptyPalette": "No tags yet. Create one below.",
+        "dragHint": "Drag a tag onto a segment to assign it, or use the + on a segment.",
+        "paletteDragHandle": "Draggable tag. Drag onto a segment to assign it.",
+        "createTrigger": "New tag",
+        "addTag": "Add tag",
+        "removeTag": "Remove {tag}",
+        "reorderHandle": "Drag to reorder. The first tag sets the segment color.",
+        "emptyAssigned": "No tags yet",
+        "assignPopoverLabel": "Assign tags to this segment",
+        "noAvailable": "No tags in this workspace yet. Create one below.",
+        "createDisclosure": "Create a new tag",
+        "mobileOpen": "Tags"
+      }
     },
     "tagsPage": {
       "kicker": "Tags · {workspace}",

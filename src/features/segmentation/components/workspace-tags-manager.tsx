@@ -1,12 +1,7 @@
 "use client"
 
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { DownloadIcon, PencilIcon, Trash2Icon } from "lucide-react"
-import { HexColorInput, HexColorPicker } from "react-colorful"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import toast from "react-hot-toast"
@@ -32,38 +27,19 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
-import {
-  createWorkspaceTag,
-  deleteTag,
-  listWorkspaceTags,
-  updateTag,
-} from "@/services/segmentation"
+import { deleteTag, updateTag } from "@/services/segmentation"
 import type { Tag } from "@/services/segmentation/types"
 
+import {
+  useCreateWorkspaceTag,
+  useWorkspaceTags,
+  workspaceTagsKey,
+} from "../hooks/use-workspace-tags"
+import { PRESET_COLORS } from "../lib/tag-colors"
+
+import { ColorPicker } from "./color-picker"
 import { ImportTagsDialog } from "./import-tags-dialog"
-
-const PRESET_COLORS = [
-  "#22c55e",
-  "#10b981",
-  "#0ea5e9",
-  "#6366f1",
-  "#a855f7",
-  "#ec4899",
-  "#ef4444",
-  "#f59e0b",
-] as const
-
-const WORKSPACE_TAGS_QUERY_KEY = ["segmentation", "workspace-tags"] as const
-
-function workspaceTagsKey(slug: string) {
-  return [...WORKSPACE_TAGS_QUERY_KEY, slug] as const
-}
 
 export function WorkspaceTagsManager({
   workspaceSlug,
@@ -75,15 +51,7 @@ export function WorkspaceTagsManager({
   const t = useTranslations("segmentation.tagsPage")
   const queryClient = useQueryClient()
 
-  const tagsQuery = useQuery<Tag[]>({
-    queryKey: workspaceTagsKey(workspaceSlug),
-    initialData: initialTags,
-    queryFn: async () => {
-      const page = await listWorkspaceTags(workspaceSlug, { page_size: 200 })
-      return page.results
-    },
-    staleTime: 30_000,
-  })
+  const tagsQuery = useWorkspaceTags(workspaceSlug, initialTags)
 
   const refreshTags = () => {
     queryClient.invalidateQueries({ queryKey: workspaceTagsKey(workspaceSlug) })
@@ -159,13 +127,7 @@ function CreateTagForm({
   const [description, setDescription] = useState("")
   const [error, setError] = useState<string | null>(null)
 
-  const createMutation = useMutation({
-    mutationFn: (payload: {
-      name: string
-      color: string
-      description?: string
-    }) => createWorkspaceTag(workspaceSlug, payload),
-  })
+  const createMutation = useCreateWorkspaceTag(workspaceSlug)
 
   const isDuplicate = (candidate: string) => {
     const normalized = candidate.trim().toLowerCase()
@@ -222,11 +184,7 @@ function CreateTagForm({
             maxLength={120}
           />
         </label>
-        <ColorPicker
-          value={color}
-          onChange={setColor}
-          ariaLabel={t("colorLabel")}
-        />
+        <ColorPicker value={color} onChange={setColor} ariaLabel={t("colorLabel")} />
         <Button
           type="submit"
           disabled={createMutation.isPending || name.trim().length === 0}
@@ -250,9 +208,7 @@ function CreateTagForm({
           )}
         />
       </label>
-      {error ? (
-        <p className="text-xs text-destructive">{error}</p>
-      ) : null}
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
     </form>
   )
 }
@@ -284,10 +240,7 @@ function TagsList({
   return (
     <ul className="divide-y divide-border/60 rounded-xl border border-border/60">
       {tags.map((tag) => (
-        <li
-          key={tag.public_id}
-          className="flex items-start gap-3 px-4 py-3"
-        >
+        <li key={tag.public_id} className="flex items-start gap-3 px-4 py-3">
           <span
             aria-label={colorAriaLabel}
             className="mt-1.5 inline-block size-3 shrink-0 rounded-full ring-1 ring-foreground/15"
@@ -324,120 +277,6 @@ function TagsList({
         </li>
       ))}
     </ul>
-  )
-}
-
-function ColorPicker({
-  value,
-  onChange,
-  ariaLabel,
-}: {
-  value: string
-  onChange: (next: string) => void
-  ariaLabel: string
-}) {
-  const isPreset = PRESET_COLORS.some(
-    (preset) => preset.toLowerCase() === value.toLowerCase()
-  )
-  return (
-    <div
-      role="radiogroup"
-      aria-label={ariaLabel}
-      className="flex flex-wrap items-center gap-1.5"
-    >
-      {PRESET_COLORS.map((swatch) => {
-        const selected =
-          isPreset && value.toLowerCase() === swatch.toLowerCase()
-        return (
-          <button
-            key={swatch}
-            role="radio"
-            aria-checked={selected}
-            aria-label={swatch}
-            type="button"
-            onClick={() => onChange(swatch)}
-            className={cn(
-              "size-6 rounded-full ring-1 ring-foreground/15 outline-none transition-transform",
-              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              selected && "scale-110 ring-2 ring-foreground"
-            )}
-            style={{ backgroundColor: swatch }}
-          />
-        )
-      })}
-      <CustomColorTrigger
-        value={value}
-        isPreset={isPreset}
-        onChange={onChange}
-      />
-    </div>
-  )
-}
-
-function CustomColorTrigger({
-  value,
-  isPreset,
-  onChange,
-}: {
-  value: string
-  isPreset: boolean
-  onChange: (next: string) => void
-}) {
-  const t = useTranslations("segmentation.tagsPage.customColor")
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <button
-          role="radio"
-          aria-checked={!isPreset}
-          aria-label={t("triggerLabel")}
-          type="button"
-          className={cn(
-            "size-6 rounded-full ring-1 ring-foreground/15 outline-none transition-transform",
-            "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-            !isPreset && "scale-110 ring-2 ring-foreground"
-          )}
-          style={
-            isPreset
-              ? {
-                  background:
-                    "conic-gradient(from 0deg, #ef4444, #f59e0b, #22c55e, #0ea5e9, #6366f1, #a855f7, #ec4899, #ef4444)",
-                }
-              : { backgroundColor: value }
-          }
-        />
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        sideOffset={8}
-        className="w-[15rem] space-y-3"
-      >
-        <HexColorPicker
-          color={value}
-          onChange={onChange}
-          style={{ width: "100%", height: "9.5rem" }}
-        />
-        <div className="flex items-center gap-2">
-          <span className="text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
-            HEX
-          </span>
-          <HexColorInput
-            color={value}
-            onChange={onChange}
-            prefixed
-            className={cn(
-              "h-8 flex-1 rounded-md border border-input bg-transparent px-2 font-mono text-xs uppercase outline-none",
-              "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            )}
-          />
-          <span
-            aria-hidden
-            className="inline-block size-5 shrink-0 rounded-full ring-1 ring-foreground/15"
-            style={{ backgroundColor: value }}
-          />
-        </div>
-      </PopoverContent>
-    </Popover>
   )
 }
 
@@ -515,9 +354,7 @@ function EditTagDialog({
       <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
-          <DialogDescription className="sr-only">
-            {t("title")}
-          </DialogDescription>
+          <DialogDescription className="sr-only">{t("title")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5">
@@ -563,11 +400,7 @@ function EditTagDialog({
           </label>
           <DialogFooter>
             <DialogClose asChild>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={mutation.isPending}
-              >
+              <Button type="button" variant="outline" disabled={mutation.isPending}>
                 {t("cancel")}
               </Button>
             </DialogClose>
