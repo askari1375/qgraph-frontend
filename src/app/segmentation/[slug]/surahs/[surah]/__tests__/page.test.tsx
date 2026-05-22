@@ -94,18 +94,11 @@ vi.mock(
 vi.mock(
   "@/features/segmentation/components/segmentation-toolbar",
   () => ({
-    SegmentationToolbar: (props: {
-      currentVersionPublicId: string
-      showCustomizeCta?: boolean
-      showActivate?: boolean
-      showUseFeatured?: boolean
-    }) => (
+    SegmentationToolbar: (props: { view: string; align: string }) => (
       <div
         data-testid="segmentation-toolbar"
-        data-current={props.currentVersionPublicId}
-        data-show-customize={String(props.showCustomizeCta ?? false)}
-        data-show-activate={String(props.showActivate ?? false)}
-        data-show-use-featured={String(props.showUseFeatured ?? false)}
+        data-view={props.view}
+        data-align={props.align}
       />
     ),
   })
@@ -231,10 +224,7 @@ describe("WorkspaceSurahPage — public read view", () => {
 
     expect(screen.getByTestId("segmented-ayah-stream")).toBeInTheDocument()
     const toolbar = screen.getByTestId("segmentation-toolbar")
-    expect(toolbar).toHaveAttribute("data-current", "active-v1")
-    expect(toolbar).toHaveAttribute("data-show-customize", "false")
-    expect(toolbar).toHaveAttribute("data-show-activate", "false")
-    expect(toolbar).toHaveAttribute("data-show-use-featured", "false")
+    expect(toolbar).toHaveAttribute("data-view", "reader")
 
     const back = screen.getByRole("link", {
       name: /back to this workspace's surahs/i,

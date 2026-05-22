@@ -207,6 +207,19 @@ export function SegmentationVersionsSidebar({
     })
   }
 
+  const handleDeactivate = (version: SegmentationVersion) => {
+    statusMutation.mutate(
+      { publicId: version.public_id, status: "draft" },
+      {
+        onSuccess: () => {
+          toast.success(t("sidebar.toasts.deactivated"))
+          refreshAfter()
+        },
+        onError: () => toast.error(t("sidebar.toasts.deactivateFailed")),
+      }
+    )
+  }
+
   const sectionHeading =
     "px-1 pt-2 pb-1 text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground/80"
 
@@ -257,7 +270,6 @@ export function SegmentationVersionsSidebar({
                         version.public_id === currentVersionPublicId
                       }
                       activeLabel={t("toolbar.activeMarkerLabel")}
-                      draftLabel={t("toolbar.draftMarkerLabel")}
                       menuLabel={t("sidebar.actions.menuLabel")}
                       onPick={() => goToVersion(version.public_id)}
                       menu={
@@ -265,15 +277,15 @@ export function SegmentationVersionsSidebar({
                           kind={statusOf(version)}
                           labels={{
                             rename: t("sidebar.actions.rename"),
-                            useThisVersion: t(
-                              "sidebar.actions.useThisVersion"
-                            ),
+                            makeActive: t("sidebar.actions.makeActive"),
+                            deactivate: t("sidebar.actions.deactivate"),
                             archive: t("sidebar.actions.archive"),
                             unarchive: t("sidebar.actions.unarchive"),
                             delete: t("sidebar.actions.delete"),
                           }}
                           onRename={() => setRenameTarget(version)}
                           onActivate={() => handleActivate(version)}
+                          onDeactivate={() => handleDeactivate(version)}
                           onArchive={() => handleArchive(version)}
                           onUnarchive={() => handleUnarchive(version)}
                           onDelete={() => setDeleteTarget(version)}
@@ -339,7 +351,6 @@ export function SegmentationVersionsSidebar({
                             version.public_id === currentVersionPublicId
                           }
                           activeLabel={t("toolbar.activeMarkerLabel")}
-                          draftLabel={t("toolbar.draftMarkerLabel")}
                           menuLabel={t("sidebar.actions.menuLabel")}
                           onPick={() => goToVersion(version.public_id)}
                           menu={
@@ -347,15 +358,15 @@ export function SegmentationVersionsSidebar({
                               kind="archived"
                               labels={{
                                 rename: t("sidebar.actions.rename"),
-                                useThisVersion: t(
-                                  "sidebar.actions.useThisVersion"
-                                ),
+                                makeActive: t("sidebar.actions.makeActive"),
+                                deactivate: t("sidebar.actions.deactivate"),
                                 archive: t("sidebar.actions.archive"),
                                 unarchive: t("sidebar.actions.unarchive"),
                                 delete: t("sidebar.actions.delete"),
                               }}
                               onRename={() => setRenameTarget(version)}
                               onActivate={() => handleActivate(version)}
+                              onDeactivate={() => handleDeactivate(version)}
                               onArchive={() => handleArchive(version)}
                               onUnarchive={() => handleUnarchive(version)}
                               onDelete={() => setDeleteTarget(version)}
@@ -423,7 +434,6 @@ function VersionRow({
   kind,
   isCurrent,
   activeLabel,
-  draftLabel,
   menuLabel,
   onPick,
   menu,
@@ -432,7 +442,6 @@ function VersionRow({
   kind: RowKind
   isCurrent: boolean
   activeLabel: string
-  draftLabel: string
   menuLabel: string
   onPick: () => void
   menu: React.ReactNode
@@ -453,7 +462,6 @@ function VersionRow({
           "focus-visible:bg-muted/40"
         )}
       >
-        <StatusDot kind={kind} />
         <span
           className={cn(
             "min-w-0 truncate text-sm",
@@ -466,22 +474,17 @@ function VersionRow({
         </span>
       </button>
       <div className="flex shrink-0 items-center pe-1.5">
-        {kind !== "archived" ? (
-          <span
-            className={cn(
-              "me-1 rounded-full border px-1.5 py-0.5 text-[0.55rem] uppercase tracking-[0.18em]",
-              kind === "active"
-                ? "border-foreground/40 text-foreground"
-                : "border-border/60 text-muted-foreground"
-            )}
-          >
-            {kind === "active" ? activeLabel : draftLabel}
+        {kind === "active" ? (
+          <span className="me-1 rounded-full border border-foreground/40 px-1.5 py-0.5 text-[0.55rem] uppercase tracking-[0.18em] text-foreground">
+            {activeLabel}
           </span>
         ) : null}
         <div
           className={cn(
-            "opacity-0 transition-opacity",
-            "group-hover/row:opacity-100 group-focus-within/row:opacity-100"
+            "transition-opacity",
+            "opacity-100 sm:opacity-0",
+            "sm:group-hover/row:opacity-100 sm:group-focus-within/row:opacity-100",
+            isCurrent && "sm:opacity-100"
           )}
         >
           <DropdownMenu>
@@ -503,36 +506,12 @@ function VersionRow({
   )
 }
 
-function StatusDot({ kind }: { kind: RowKind }) {
-  if (kind === "active") {
-    return (
-      <span
-        aria-hidden
-        className="inline-block size-2 shrink-0 rounded-full bg-emerald-500 dark:bg-emerald-400"
-      />
-    )
-  }
-  if (kind === "archived") {
-    return (
-      <span
-        aria-hidden
-        className="inline-block size-2 shrink-0 rounded-full border border-muted-foreground/40"
-      />
-    )
-  }
-  return (
-    <span
-      aria-hidden
-      className="inline-block size-1.5 shrink-0 rounded-full bg-muted-foreground/40"
-    />
-  )
-}
-
 function RowMenu({
   kind,
   labels,
   onRename,
   onActivate,
+  onDeactivate,
   onArchive,
   onUnarchive,
   onDelete,
@@ -540,13 +519,15 @@ function RowMenu({
   kind: RowKind
   labels: {
     rename: string
-    useThisVersion: string
+    makeActive: string
+    deactivate: string
     archive: string
     unarchive: string
     delete: string
   }
   onRename: () => void
   onActivate: () => void
+  onDeactivate: () => void
   onArchive: () => void
   onUnarchive: () => void
   onDelete: () => void
@@ -563,7 +544,16 @@ function RowMenu({
             aria-hidden
             className="inline-block size-2 rounded-full bg-emerald-500 dark:bg-emerald-400"
           />
-          {labels.useThisVersion}
+          {labels.makeActive}
+        </DropdownMenuItem>
+      ) : null}
+      {kind === "active" ? (
+        <DropdownMenuItem onSelect={onDeactivate}>
+          <span
+            aria-hidden
+            className="inline-block size-2 rounded-full border border-muted-foreground/50"
+          />
+          {labels.deactivate}
         </DropdownMenuItem>
       ) : null}
       {kind === "archived" ? (
@@ -571,12 +561,13 @@ function RowMenu({
           <ArchiveRestoreIcon className="size-3.5" />
           {labels.unarchive}
         </DropdownMenuItem>
-      ) : (
-        <DropdownMenuItem onSelect={onArchive} disabled={kind === "active"}>
+      ) : null}
+      {kind === "draft" ? (
+        <DropdownMenuItem onSelect={onArchive}>
           <ArchiveIcon className="size-3.5" />
           {labels.archive}
         </DropdownMenuItem>
-      )}
+      ) : null}
       <DropdownMenuSeparator />
       <DropdownMenuItem variant="destructive" onSelect={onDelete}>
         <Trash2Icon className="size-3.5" />

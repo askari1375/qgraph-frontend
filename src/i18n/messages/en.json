@@ -145,28 +145,23 @@
       "description": "Thematic segmentation of Surah {number} ({name}): consecutive ayahs grouped by shared meaning."
     },
     "toolbar": {
-      "customizeCta": "Customize this version",
+      "editCta": "Edit",
       "discardEdits": "Discard",
-      "editingStatus": "Editing locally · changes are not saved",
-      "saveDraft": "Save draft",
+      "editingStatus": "Editing · changes save as a new draft",
+      "saveDraft": "Save as new draft",
       "savedDraftToast": "Saved as a new draft.",
       "saveFailedToast": "Couldn't save the draft. Try again.",
       "draftTitleAutoPrefix": "Draft",
-      "myVersionsTrigger": "My versions",
-      "myVersionsCount": "{count, plural, one {1 version} other {# versions}}",
+      "draftNameLabel": "Draft name",
+      "draftNamePlaceholder": "Name this draft",
       "myVersionsEmpty": "You haven't saved any drafts yet.",
       "myVersionsShowOlder": "Show older",
       "myVersionsLoading": "Loading…",
       "activeMarkerLabel": "Active",
-      "draftMarkerLabel": "Draft",
       "featuredMarkerLabel": "Featured",
-      "useThisVersion": "Use this version",
       "activatedToast": "This is now your active version. The previous one moved to drafts.",
       "activateFailedToast": "Couldn't switch active version. Try again.",
-      "myVersionsSourceHeading": "Source",
-      "useFeaturedAsDefault": "Use featured as default",
-      "featuredAsDefaultToast": "Featured is now your default. Your previous version moved to drafts.",
-      "featuredAsDefaultFailedToast": "Couldn't switch to featured. Try again."
+      "myVersionsSourceHeading": "Source"
     },
     "sidebar": {
       "title": "My versions",
@@ -180,7 +175,8 @@
         "archive": "Archive",
         "unarchive": "Unarchive",
         "delete": "Delete",
-        "useThisVersion": "Use this version"
+        "makeActive": "Make active",
+        "deactivate": "Stop using"
       },
       "confirmDelete": {
         "title": "Delete this version?",
@@ -202,6 +198,8 @@
         "archiveFailed": "Couldn't archive. Try again.",
         "unarchived": "Moved out of archived.",
         "unarchiveFailed": "Couldn't unarchive. Try again.",
+        "deactivated": "Moved back to drafts. The featured reading shows by default again.",
+        "deactivateFailed": "Couldn't stop using this version. Try again.",
         "deleted": "Deleted.",
         "deleteFailed": "Couldn't delete. Try again."
       }
@@ -215,8 +213,8 @@
       "emptyBody": "Start a new draft to build the first segmentation for this surah.",
       "newDraft": "New draft",
       "newDraftHint": "Pick a source for the new draft.",
-      "newDraftEditingStatus": "New draft · changes are not saved",
-      "newDraftSave": "Save draft",
+      "newDraftEditingStatus": "New draft · changes save as a new draft",
+      "newDraftSave": "Save as new draft",
       "newDraftDiscard": "Discard",
       "tags": {
         "paletteLabel": "Workspace tags",

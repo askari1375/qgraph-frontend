@@ -29,9 +29,7 @@ export function AuthenticatedSegmentationShell({
   blocks,
   surahNumber,
   surahAyahCount,
-  versions,
   currentVersion,
-  source,
   workspaceSlug,
   initialTags,
   readBody,
@@ -40,9 +38,7 @@ export function AuthenticatedSegmentationShell({
   blocks: SegmentBlock[]
   surahNumber: number
   surahAyahCount: number | null
-  versions: SegmentationVersion[]
   currentVersion: SegmentationVersion
-  source?: "personal" | "featured"
   workspaceSlug: string
   initialTags: Tag[]
   readBody: ReactNode
@@ -113,12 +109,7 @@ export function AuthenticatedSegmentationShell({
       {isOverview ? (
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start lg:gap-6">
           <div className="min-w-0">
-            <OverviewModeShell
-              blocks={blocks}
-              surahNumber={surahNumber}
-              versions={versions}
-              currentVersionPublicId={currentVersion.public_id}
-            />
+            <OverviewModeShell blocks={blocks} surahNumber={surahNumber} />
           </div>
           <aside
             className={cn(
@@ -136,11 +127,8 @@ export function AuthenticatedSegmentationShell({
       ) : (
         <>
           <SegmentationReaderShell
-            versions={versions}
             currentVersion={currentVersion}
-            source={source}
             isAuthenticated
-            workspaceSlug={workspaceSlug}
             readBody={readBody}
             onEnterEdit={session.enter}
           />

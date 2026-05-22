@@ -2,7 +2,6 @@ import { fireEvent, renderWithProviders, screen, waitFor } from "../../../../../
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { Ayah } from "@/services/quran"
-import type { SegmentationVersion } from "@/services/segmentation"
 
 import type { SegmentBlock } from "../../lib/group-segments"
 
@@ -65,22 +64,6 @@ const blocks: SegmentBlock[] = [
   },
 ]
 
-const versions: SegmentationVersion[] = [
-  {
-    id: 1,
-    public_id: "version-a",
-    workspace: 1,
-    surah: 2,
-    surah_number: 2,
-    title: "Version A",
-    status: "active",
-    origin: "ai",
-    base_version: null,
-    created_at: "2026-01-01T00:00:00Z",
-    updated_at: "2026-01-01T00:00:00Z",
-  },
-]
-
 describe("OverviewModeShell", () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -88,12 +71,7 @@ describe("OverviewModeShell", () => {
 
   it("switches content modes without changing the block set", () => {
     renderWithProviders(
-      <OverviewModeShell
-        blocks={blocks}
-        surahNumber={2}
-        versions={versions}
-        currentVersionPublicId="version-a"
-      />
+      <OverviewModeShell blocks={blocks} surahNumber={2} />
     )
 
     const viewport = screen.getByTestId("overview-viewport")
@@ -110,12 +88,7 @@ describe("OverviewModeShell", () => {
 
   it("loads translations for the selected source", async () => {
     renderWithProviders(
-      <OverviewModeShell
-        blocks={blocks}
-        surahNumber={2}
-        versions={versions}
-        currentVersionPublicId="version-a"
-      />
+      <OverviewModeShell blocks={blocks} surahNumber={2} />
     )
 
     fireEvent.click(screen.getByRole("button", { name: /translation/i }))

@@ -145,28 +145,23 @@
       "description": "بخش‌بندی موضوعی سوره‌ی {number} ({name}): گروه‌بندی آیات پیاپی بر اساس معنای مشترک."
     },
     "toolbar": {
-      "customizeCta": "شخصی‌سازی این نسخه",
+      "editCta": "ویرایش",
       "discardEdits": "لغو ویرایش",
-      "editingStatus": "ویرایش محلی · تغییرات ذخیره نشده‌اند",
-      "saveDraft": "ذخیره پیش‌نویس",
+      "editingStatus": "در حال ویرایش · تغییرات به‌صورت یک پیش‌نویس جدید ذخیره می‌شوند",
+      "saveDraft": "ذخیره به‌عنوان پیش‌نویس جدید",
       "savedDraftToast": "به‌عنوان یک پیش‌نویس جدید ذخیره شد.",
       "saveFailedToast": "ذخیره پیش‌نویس ممکن نشد. دوباره تلاش کنید.",
       "draftTitleAutoPrefix": "پیش‌نویس",
-      "myVersionsTrigger": "نسخه‌های من",
-      "myVersionsCount": "{count, plural, one {۱ نسخه} other {# نسخه}}",
+      "draftNameLabel": "نام پیش‌نویس",
+      "draftNamePlaceholder": "برای این پیش‌نویس نامی بگذارید",
       "myVersionsEmpty": "هنوز پیش‌نویسی ذخیره نکرده‌اید.",
       "myVersionsShowOlder": "نمایش قدیمی‌ترها",
       "myVersionsLoading": "در حال بارگذاری…",
       "activeMarkerLabel": "فعال",
-      "draftMarkerLabel": "پیش‌نویس",
       "featuredMarkerLabel": "پیشنهادی",
-      "useThisVersion": "استفاده از این نسخه",
       "activatedToast": "این نسخه اکنون فعال است. نسخه قبلی به پیش‌نویس‌ها منتقل شد.",
       "activateFailedToast": "تغییر نسخه فعال ممکن نشد. دوباره تلاش کنید.",
-      "myVersionsSourceHeading": "منبع",
-      "useFeaturedAsDefault": "استفاده از نسخه پیشنهادی به‌عنوان پیش‌فرض",
-      "featuredAsDefaultToast": "نسخه پیشنهادی اکنون پیش‌فرض شماست. نسخه قبلی به پیش‌نویس‌ها منتقل شد.",
-      "featuredAsDefaultFailedToast": "تغییر به نسخه پیشنهادی ممکن نشد. دوباره تلاش کنید."
+      "myVersionsSourceHeading": "منبع"
     },
     "sidebar": {
       "title": "نسخه‌های من",
@@ -180,7 +175,8 @@
         "archive": "بایگانی",
         "unarchive": "بازگشت از بایگانی",
         "delete": "حذف",
-        "useThisVersion": "استفاده از این نسخه"
+        "makeActive": "فعال کردن",
+        "deactivate": "توقف استفاده"
       },
       "confirmDelete": {
         "title": "این نسخه حذف شود؟",
@@ -202,6 +198,8 @@
         "archiveFailed": "بایگانی ممکن نشد. دوباره تلاش کنید.",
         "unarchived": "از بایگانی خارج شد.",
         "unarchiveFailed": "خروج از بایگانی ممکن نشد. دوباره تلاش کنید.",
+        "deactivated": "به پیش‌نویس‌ها بازگشت. اکنون دوباره نسخه پیشنهادی به‌صورت پیش‌فرض نمایش داده می‌شود.",
+        "deactivateFailed": "توقف استفاده از این نسخه ممکن نشد. دوباره تلاش کنید.",
         "deleted": "حذف شد.",
         "deleteFailed": "حذف ممکن نشد. دوباره تلاش کنید."
       }
@@ -215,8 +213,8 @@
       "emptyBody": "برای ساخت اولین بخش‌بندی این سوره، یک پیش‌نویس جدید آغاز کنید.",
       "newDraft": "پیش‌نویس جدید",
       "newDraftHint": "یک منبع برای پیش‌نویس جدید انتخاب کنید.",
-      "newDraftEditingStatus": "پیش‌نویس جدید · تغییرات ذخیره نشده‌اند",
-      "newDraftSave": "ذخیره‌ی پیش‌نویس",
+      "newDraftEditingStatus": "پیش‌نویس جدید · تغییرات به‌صورت یک پیش‌نویس جدید ذخیره می‌شوند",
+      "newDraftSave": "ذخیره به‌عنوان پیش‌نویس جدید",
       "newDraftDiscard": "صرف‌نظر",
       "tags": {
         "paletteLabel": "برچسب‌های فضای کاری",

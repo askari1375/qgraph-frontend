@@ -24,8 +24,6 @@ import {
   listTranslationSources,
   type TranslationSource,
 } from "@/services/quran"
-import type { SegmentationVersion } from "@/services/segmentation"
-
 import type { SegmentBlock } from "../lib/group-segments"
 import {
   buildOverviewBlockContents,
@@ -94,13 +92,9 @@ function useOverviewTranslations({
 export function OverviewModeShell({
   blocks,
   surahNumber,
-  versions,
-  currentVersionPublicId,
 }: {
   blocks: SegmentBlock[]
   surahNumber: number
-  versions: SegmentationVersion[]
-  currentVersionPublicId: string
 }) {
   const [contentMode, setContentMode] =
     useState<OverviewContentMode>("text")
@@ -155,12 +149,7 @@ export function OverviewModeShell({
 
   return (
     <>
-      <SegmentationToolbar
-        versions={versions}
-        currentVersionPublicId={currentVersionPublicId}
-        view={VIEW_OVERVIEW}
-        align="wide"
-      >
+      <SegmentationToolbar view={VIEW_OVERVIEW} align="wide">
         <OverviewContentModeControl
           mode={contentMode}
           onModeChange={setContentMode}

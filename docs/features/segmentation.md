@@ -35,7 +35,8 @@ an empty state with a link back to the index.
 | `src/features/segmentation/hooks/use-workspace-tags.ts` | Shared workspace-tags query + create mutation. |
 | `src/features/segmentation/lib/pick-segment-color.ts` | Centralized "which tag drives the color" rule. |
 | `src/features/segmentation/components/theme-spine.tsx` | Scroll navigation spine for reader mode. |
-| `src/features/segmentation/components/segmentation-toolbar.tsx` | Mode toggle, version picker, and overview controls. |
+| `src/features/segmentation/components/segmentation-toolbar.tsx` | Mode toggle, edit CTA, and overview controls. |
+| `src/features/segmentation/components/segmentation-versions-sidebar.tsx` | Version list and per-row actions (the single version surface for owners). |
 | `src/features/segmentation/components/overview-mode-shell.tsx` | Overview content-mode and translation-source orchestration. |
 | `src/features/segmentation/components/overview-viewport.tsx` | Pan/zoom viewport and fit logic. |
 | `src/features/segmentation/components/overview-board-client.tsx` | Fixed-area overview columns and cards. |
@@ -152,6 +153,31 @@ scale, centers the board, and exposes zoom in/out/reset buttons. It also:
 The viewport deliberately allows panning beyond the board bounds
 (`limitToBounds={false}`) so users can move any part of the poster toward the
 center after zooming.
+
+## Versions And Drafts
+
+For a workspace owner, the right-hand `SegmentationVersionsSidebar` (a sheet on
+mobile) is the single place to switch versions and act on them — there is no
+separate version dropdown in the toolbar. Picking a row navigates with `?v=`.
+
+A version's `status` is `draft`, `active`, or `archived`. There is at most one
+active version per `(workspace, surah)`. Per-row menu actions:
+
+- `Make active` (draft rows) — activates the version; the backend demotes the
+  previously active version back to `draft` (it is **not** archived).
+- `Stop using` (active row) — sets the version back to `draft`. With no active
+  version left, the reader falls back to the featured reading by default.
+- `Archive` (draft rows) / `Restore` (archived rows), `Rename`, `Delete`.
+
+Archiving is always a deliberate manual step, never automatic. Only the active
+row shows a status badge (`Active`); drafts and archived rows are distinguished
+by their list/section placement rather than a marker.
+
+Drafts are immutable snapshots: every save creates a **new** draft version
+rather than mutating an existing one. Both edit flows — editing an existing
+version (`segmentation-editor-shell.tsx`) and the new-draft editor
+(`new-draft-editor.tsx`) — expose an inline draft-name field in the top bar,
+prefilled via `autoDraftTitle` and used directly on save.
 
 ## Styling And Color
 

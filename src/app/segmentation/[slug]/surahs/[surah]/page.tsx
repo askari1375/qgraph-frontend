@@ -180,20 +180,10 @@ export default async function WorkspaceSurahPage({
 
           {currentVersion && blocks ? (
             isOverview ? (
-              <OverviewModeShell
-                blocks={blocks}
-                surahNumber={data.number}
-                versions={versions}
-                currentVersionPublicId={currentVersion.public_id}
-              />
+              <OverviewModeShell blocks={blocks} surahNumber={data.number} />
             ) : (
               <>
-                <SegmentationToolbar
-                  versions={versions}
-                  currentVersionPublicId={currentVersion.public_id}
-                  view={view}
-                  align="narrow"
-                />
+                <SegmentationToolbar view={view} align="narrow" />
                 <SegmentedAyahStream blocks={blocks} />
               </>
             )
@@ -284,9 +274,7 @@ async function renderOwnerSurahPage({
               blocks={result.blocks}
               surahNumber={data.number}
               surahAyahCount={data.ayah_count ?? null}
-              versions={versions}
               currentVersion={currentVersion}
-              source="personal"
               workspaceSlug={slug}
               initialTags={tags}
               readBody={<SegmentedAyahStream blocks={result.blocks} />}
