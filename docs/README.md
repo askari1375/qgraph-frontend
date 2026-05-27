@@ -8,6 +8,8 @@ contains operational rules and conventions for coding agents.
 
 - [development.md](./development.md) - local setup, commands, environment
   variables, and day-to-day workflows.
+- [deployment.md](./deployment.md) - production Docker image, Compose,
+  environment variables, and health checks.
 - [architecture.md](./architecture.md) - how `src/` is organized, how data
   moves through routes, feature modules, services, and the shared API client.
 - [api-client.md](./api-client.md) - HTTP, CSRF, JWT refresh, guest search

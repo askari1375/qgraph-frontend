@@ -12,10 +12,24 @@ npm run dev                       # http://127.0.0.1:3000
 
 The dev server expects a Django backend at `http://127.0.0.1:8000` for anything data-driven.
 
+## Production Docker
+
+Build and run the production container with Compose:
+
+```bash
+cp .env.production.example .env.production
+docker compose --env-file .env.production -f docker-compose.prod.yml up --build -d
+```
+
+`NEXT_PUBLIC_*` values are baked into the browser bundle during `next build`, so
+changing production API or site URLs requires rebuilding the image. See
+**[docs/deployment.md](./docs/deployment.md)** for the full deployment guide.
+
 ## Documentation
 
 - **[docs/README.md](./docs/README.md)** — the docs index.
 - **[docs/development.md](./docs/development.md)** — running locally, command cheat-sheet, env vars.
+- **[docs/deployment.md](./docs/deployment.md)** — production Docker image, Compose, env vars, and health checks.
 - **[docs/testing.md](./docs/testing.md)** — unit (Vitest) + E2E (Playwright): how to run, how to write.
 - **[docs/architecture.md](./docs/architecture.md)** — tour of `src/` (routes, features, services, lib, i18n).
 - **[docs/api-client.md](./docs/api-client.md)** — shared API client, CSRF, JWT refresh, guest search tokens.

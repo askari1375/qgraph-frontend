@@ -64,6 +64,11 @@ fast.
 Every `NEXT_PUBLIC_*` value is bundled for the browser. Never put secrets in
 public env.
 
+Production Docker builds pass `NEXT_PUBLIC_*` values as build args because they
+are baked into the browser bundle during `next build`. Runtime env files alone
+do not change those public values after the image is built. See
+[deployment.md](./deployment.md) for the production container workflow.
+
 ## Local Backend Expectations
 
 For most frontend work, Django running on `:8000` is enough:
