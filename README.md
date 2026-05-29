@@ -25,6 +25,10 @@ docker compose --env-file .env.production -f docker-compose.prod.yml up --build 
 changing production API or site URLs requires rebuilding the image. See
 **[docs/deployment.md](./docs/deployment.md)** for the full deployment guide.
 
+The production Compose service uses `restart: unless-stopped`, so Docker
+restarts it after a VPS/EC2 reboot or transient container crash. If you stop it
+manually, it stays stopped until you start it again.
+
 ## Documentation
 
 - **[docs/README.md](./docs/README.md)** — the docs index.

@@ -53,6 +53,9 @@ docker compose --env-file .env.production -f docker-compose.prod.yml down
 
 The Compose service publishes `3000:3000`, uses `restart: unless-stopped`, and
 health-checks `http://127.0.0.1:3000/api/health` from inside the container.
+That restart policy makes Docker restart the frontend after a VPS/EC2 reboot or
+transient container crash. If you manually stop the container, it stays stopped
+until you start it again.
 
 ## Environment Variables
 
