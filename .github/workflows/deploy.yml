@@ -1,0 +1,67 @@
+name: Deploy
+
+# Chain off the existing CI workflow. Deploy fires when CI completes on
+# main; the `if:` below blocks runs where CI didn't actually succeed.
+# Using workflow_run (instead of `on: push` + duplicate gating) keeps a
+# single source of truth for "this commit is production-ready".
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+# Serialize production deploys. cancel-in-progress is false so an
+# in-flight deploy is never interrupted mid-script; queued runs wait.
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+# Read-only token; this workflow only triggers a remote script over SSH,
+# it never mutates the repo, releases, packages, or issues.
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy frontend to production
+    # Belt-and-braces gating, mirrored from the backend deploy workflow:
+    # - conclusion: CI actually passed (not just completed)
+    # - event:      triggered by a push, never a pull_request CI run
+    # - head_branch: explicit main check, in addition to the top-level
+    #                `branches: [main]` filter on workflow_run
+    if: >-
+      ${{
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'main'
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+
+    steps:
+      - name: Log deploy context
+        run: |
+          echo "Deploying ${{ github.event.workflow_run.head_sha }} (CI run ${{ github.event.workflow_run.id }})"
+
+      - name: Configure SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Trigger frontend deploy
+        # The deploy script is provisioned at a fixed path on the QGraph
+        # production VPS and dispatches by service name (frontend |
+        # backend | ai-service), so no secret is needed for its location.
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes \
+            "$VPS_USER@$VPS_HOST" "/opt/qgraph/deploy.sh frontend"
