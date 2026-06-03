@@ -19,12 +19,12 @@ test.describe("preferences", () => {
     await page.getByRole("menuitemradio", { name: "فارسی" }).click()
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "ابزاری برای مطالعه‌ی قرآن." })
+      page.getByRole("heading", { level: 1, name: "ابزاری برای مطالعه‌ی قرآن" })
     ).toBeVisible()
 
     await page.reload()
     await expect(
-      page.getByRole("heading", { level: 1, name: "ابزاری برای مطالعه‌ی قرآن." })
+      page.getByRole("heading", { level: 1, name: "ابزاری برای مطالعه‌ی قرآن" })
     ).toBeVisible()
   })
 })

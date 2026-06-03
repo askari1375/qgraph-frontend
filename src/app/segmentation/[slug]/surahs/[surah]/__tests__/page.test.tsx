@@ -60,23 +60,6 @@ vi.mock(
     ),
   })
 )
-vi.mock(
-  "@/features/segmentation/components/workspace-placeholder",
-  () => ({
-    WorkspacePlaceholder: ({
-      title,
-      body,
-    }: {
-      title: string
-      body: string
-    }) => (
-      <div data-testid="workspace-placeholder">
-        <h1>{title}</h1>
-        <p>{body}</p>
-      </div>
-    ),
-  })
-)
 vi.mock("@/features/quran/components/surah-header", () => ({
   SurahHeader: ({ surah }: { surah: { number: number } }) => (
     <div data-testid="surah-header" data-number={surah.number} />

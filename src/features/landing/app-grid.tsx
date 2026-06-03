@@ -10,7 +10,7 @@ export async function AppGrid() {
   return (
     <section className="w-full">
       <div className="mx-auto max-w-5xl px-6 py-12 md:py-16">
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-4">
           {APPS.map(({ key, href, Icon, titleKey, bodyKey }) => (
             <li key={key} className="contents">
               <Link

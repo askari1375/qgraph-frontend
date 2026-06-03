@@ -1,6 +1,6 @@
-import { BookOpen, Layers, Search, type LucideIcon } from "lucide-react"
+import { BookOpen, Layers, Library, Search, type LucideIcon } from "lucide-react"
 
-export type AppKey = "quran" | "segmentation" | "search"
+export type AppKey = "quran" | "segmentation" | "search" | "references"
 
 export type AppCard = {
   key: AppKey
@@ -20,4 +20,11 @@ export const APPS: AppCard[] = [
     bodyKey: "segmentationBody",
   },
   { key: "search", href: "/search", Icon: Search, titleKey: "searchTitle", bodyKey: "searchBody" },
+  {
+    key: "references",
+    href: "/references",
+    Icon: Library,
+    titleKey: "referencesTitle",
+    bodyKey: "referencesBody",
+  },
 ]

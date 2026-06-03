@@ -1,8 +1,9 @@
 import { getTranslations } from "next-intl/server"
+import Image from "next/image"
 import Link from "next/link"
 import { Toolbar, VisuallyHidden } from "radix-ui"
 
-import { BrandOrnament, BrandWordmark } from "@/components/brand-mark"
+import { BrandWordmark } from "@/components/brand-mark"
 import { LanguageToggle } from "@/components/language-toggle"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { UserMenu } from "@/components/user-menu"
@@ -14,7 +15,24 @@ export async function SiteHeader() {
     <header className="w-full border-b border-border/60">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
         <Link href="/" className="inline-flex items-center gap-2">
-          <BrandOrnament className="size-4 text-primary/85" />
+          <Image
+            src="/icon_light.png"
+            alt=""
+            width={24}
+            height={24}
+            priority
+            aria-hidden
+            className="block size-6 object-contain dark:hidden"
+          />
+          <Image
+            src="/icon_dark.png"
+            alt=""
+            width={24}
+            height={24}
+            priority
+            aria-hidden
+            className="hidden size-6 object-contain dark:block"
+          />
           <BrandWordmark />
           <VisuallyHidden.Root>{t("brand")}</VisuallyHidden.Root>
         </Link>

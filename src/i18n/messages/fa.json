@@ -9,41 +9,33 @@
     "localeEn": "English",
     "localeFa": "فارسی",
     "themeToggleLabel": "تغییر حالت نمایش",
-    "themeLight": "روشن",
-    "themeDark": "تاریک",
     "headerToolbarLabel": "ابزارهای سایت"
   },
+  "brand": {
+    "logoAlt": "QGraph"
+  },
   "hero": {
-    "kicker": "QGraph",
-    "title": "ابزاری برای مطالعه‌ی قرآن.",
-    "subtitle": "بخوان، بخش‌بندی کن و جست‌وجو کن — با ساختار، منابع و توضیحات روشن."
+    "title": "ابزاری برای مطالعه‌ی قرآن",
+    "subtitle": "برای کاوش، مطالعه و فهم عمیق‌تر قرآن"
   },
   "apps": {
     "quranTitle": "قرآن",
-    "quranBody": "متن کامل قرآن با پیمایش آیه‌به‌آیه، ترجمه‌ها و حالت خواندن.",
+    "quranBody": "قرآن را آیه به آیه بخوانید و مطالعه کنید.",
     "segmentationTitle": "بخش‌بندی",
-    "segmentationBody": "آیات را به بخش‌های موضوعی و دستوری تقسیم کن تا مطالعه‌ی دقیق‌تری داشته باشی.",
+    "segmentationBody": "آیات را از طریق بخش‌بندی موضوعی و دستوری بررسی کنید.",
     "searchTitle": "جست‌وجوی پیشرفته",
-    "searchBody": "به کارگاه جست‌وجو برو و نتایج ساختاریافته با سطح اطمینان و توضیحات را ببین."
+    "searchBody": "آیات، موضوعات و بخش‌هایی از قرآن را بیابید.",
+    "referencesTitle": "منابع",
+    "referencesBody": "منابع و مراجع پشتوانه‌ی QGraph را کاوش کنید."
   },
   "ayah": {
-    "arabic": "إِنَّ مَعَ الْعُسْرِ يُسْرًا",
-    "translation": "همانا با سختی، آسانی است.",
-    "reference": "قرآن ۹۴ : ۶"
-  },
-  "differentiators": {
-    "heading": "چرا QGraph",
-    "explainableTitle": "قابل توضیح",
-    "explainableBody": "هر بخش از نتایج، سطح اطمینان و دلیل تطابقش را همراه دارد.",
-    "structuredTitle": "ساختاریافته",
-    "structuredBody": "پاسخ‌ها به جای یک فهرست ساده، در بخش‌های نوع‌دار ارائه می‌شوند: تطابق مستقیم، زمینه‌ی موضوعی و تحلیل.",
-    "guestTitle": "باز برای میهمانان",
-    "guestBody": "بدون حساب کاربری جست‌وجو و کاوش کن. برای ذخیره‌ی نشانک‌ها و تاریخچه، وارد شو."
+    "surahLabel": "سوره‌ی ص",
+    "arabic": "كِتَابٌ أَنْزَلْنَاهُ إِلَيْكَ مُبَارَكٌ لِّيَدَّبَّرُوا آيَاتِهِ وَلِيَتَذَكَّرَ أُولُو الْأَلْبَابِ",
+    "translation": "این کتابی است مبارک که آن را به سوی تو نازل کردیم تا در آیاتش بیندیشند و خردمندان پند گیرند.",
+    "reference": "قرآن ۳۸ : ۲۹"
   },
   "footer": {
-    "tagline": "با سادگی ساخته شده.",
-    "copyright": "© QGraph",
-    "references": "منابع"
+    "copyright": "© QGraph"
   },
   "search": {
     "metaTitle": "جست‌وجوی پیشرفته",
@@ -96,10 +88,7 @@
     },
     "reader": {
       "kickerTemplate": "بخش‌بندی · سوره {number}",
-      "versionPickerLabel": "نسخه‌ی بخش‌بندی",
-      "versionPickerPlaceholder": "یک نسخه انتخاب کنید",
       "ayahStreamLabel": "آیات بخش‌بندی‌شده",
-      "tagsLabel": "برچسب‌ها",
       "toggleSegmentTheme": "نمایش/پنهان‌سازی موضوع بخش",
       "bismillahLabel": "بسم‌الله",
       "ayahScreenReaderLabel": "آیه‌ی {ayah} از سوره‌ی {surah}",
@@ -168,7 +157,6 @@
       "archivedSection": "بایگانی‌شده",
       "archivedToggleLabel": "نمایش/پنهان‌سازی نسخه‌های بایگانی‌شده",
       "mobileOpenLabel": "باز کردن پنل نسخه‌ها",
-      "mobileCloseLabel": "بستن پنل نسخه‌ها",
       "actions": {
         "menuLabel": "گزینه‌های نسخه",
         "rename": "تغییر نام",
@@ -368,16 +356,6 @@
         "body": "برای ساخت یا مرور فضاهای شخصی وارد شوید."
       }
     },
-    "placeholder": {
-      "comingSoonKicker": "به‌زودی",
-      "surahsTitle": "سوره‌ها · {workspace}",
-      "surahsBody": "فهرست سوره‌های وابسته به فضای کاری در راه است. تا آن زمان از خواننده‌ی فعلی استفاده کنید.",
-      "surahTitle": "سوره {number} · {workspace}",
-      "surahBody": "خواننده‌ی وابسته به فضای کاری در حال ساخت است. فعلاً از فهرست سوره‌ها به خواننده‌ی قدیمی بروید.",
-      "tagsTitle": "برچسب‌ها · {workspace}",
-      "tagsBody": "مدیریت برچسب‌های فضای کاری در حال ساخت است. منتظر بمانید.",
-      "backToDashboard": "بازگشت به /segmentation"
-    },
     "notFoundWorkspace": {
       "title": "فضای کاری یافت نشد.",
       "body": "این فضای کاری خصوصی است، وجود ندارد یا دسترسی به آن ندارید.",
@@ -398,8 +376,7 @@
       "backToDashboard": "فضاهای کاری",
       "backToDashboardAria": "بازگشت به داشبورد بخش‌بندی",
       "noActiveVersionTitle": "نسخه‌ی فعالی وجود ندارد.",
-      "noActiveVersionBody": "این فضای کاری هنوز برای این سوره بخش‌بندی فعالی ندارد.",
-      "backToDashboardCta": "بازگشت به فضاهای کاری"
+      "noActiveVersionBody": "این فضای کاری هنوز برای این سوره بخش‌بندی فعالی ندارد."
     }
   },
   "auth": {

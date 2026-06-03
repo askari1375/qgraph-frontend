@@ -5,8 +5,8 @@ import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { AppGrid } from "@/features/landing/app-grid"
 import { AyahCard } from "@/features/landing/ayah-card"
-import { Differentiators } from "@/features/landing/differentiators"
 import { Hero } from "@/features/landing/hero"
+import { LogomarkDivider } from "@/features/landing/logomark-divider"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("hero")
@@ -31,10 +31,10 @@ export default function LandingPage() {
     <>
       <SiteHeader />
       <main className="flex-1">
+        <AyahCard />
+        <LogomarkDivider />
         <Hero />
         <AppGrid />
-        <AyahCard />
-        <Differentiators />
       </main>
       <SiteFooter />
     </>

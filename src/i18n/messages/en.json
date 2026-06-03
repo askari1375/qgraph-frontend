@@ -9,41 +9,33 @@
     "localeEn": "English",
     "localeFa": "فارسی",
     "themeToggleLabel": "Toggle theme",
-    "themeLight": "Light",
-    "themeDark": "Dark",
     "headerToolbarLabel": "Site controls"
   },
+  "brand": {
+    "logoAlt": "QGraph"
+  },
   "hero": {
-    "kicker": "QGraph",
-    "title": "A toolkit for studying the Qur'an.",
-    "subtitle": "Read, segment, and search — with structure, sources, and clear explanations."
+    "title": "A toolkit for studying the Qur'an",
+    "subtitle": "Helping you explore, study, and understand the Qur'an."
   },
   "apps": {
     "quranTitle": "Qur'an",
-    "quranBody": "Read the full text with verse-by-verse navigation, translations, and reading mode.",
+    "quranBody": "Read and study the Qur'an verse by verse.",
     "segmentationTitle": "Segmentation",
-    "segmentationBody": "Break verses into thematic and grammatical segments for close study.",
+    "segmentationBody": "Examine verses through thematic and grammatical segmentation.",
     "searchTitle": "Advanced search",
-    "searchBody": "Open the search workspace for confidence-scored, structured results with explanations."
+    "searchBody": "Find verses, topics, and passages across the Qur'an.",
+    "referencesTitle": "References",
+    "referencesBody": "Explore the sources and references behind QGraph."
   },
   "ayah": {
-    "arabic": "إِنَّ مَعَ الْعُسْرِ يُسْرًا",
-    "translation": "Indeed, with hardship comes ease.",
-    "reference": "Qur'ān 94 : 6"
-  },
-  "differentiators": {
-    "heading": "Why QGraph",
-    "explainableTitle": "Explainable",
-    "explainableBody": "Every block carries a confidence score and a note on why it matches.",
-    "structuredTitle": "Structured",
-    "structuredBody": "Answers come grouped into typed blocks — direct matches, thematic context, analysis — not a flat list.",
-    "guestTitle": "Open to guests",
-    "guestBody": "Search and explore without an account. Sign in when you want bookmarks and history."
+    "surahLabel": "Sūrat Ṣād",
+    "arabic": "كِتَابٌ أَنْزَلْنَاهُ إِلَيْكَ مُبَارَكٌ لِّيَدَّبَّرُوا آيَاتِهِ وَلِيَتَذَكَّرَ أُولُو الْأَلْبَابِ",
+    "translation": "A Book We have sent down to you, blessed — that they may reflect upon its verses, and that those of understanding may take heed.",
+    "reference": "Qur'ān 38 : 29"
   },
   "footer": {
-    "tagline": "Built with restraint.",
-    "copyright": "© QGraph",
-    "references": "References"
+    "copyright": "© QGraph"
   },
   "search": {
     "metaTitle": "Advanced Search",
@@ -96,10 +88,7 @@
     },
     "reader": {
       "kickerTemplate": "Segmentation · Surah {number}",
-      "versionPickerLabel": "Segmentation version",
-      "versionPickerPlaceholder": "Select a version",
       "ayahStreamLabel": "Segmented ayahs",
-      "tagsLabel": "Tags",
       "toggleSegmentTheme": "Toggle segment theme",
       "bismillahLabel": "Bismillah",
       "ayahScreenReaderLabel": "Ayah {ayah} of surah {surah}",
@@ -168,7 +157,6 @@
       "archivedSection": "Archived",
       "archivedToggleLabel": "Toggle archived versions",
       "mobileOpenLabel": "Open versions panel",
-      "mobileCloseLabel": "Close versions panel",
       "actions": {
         "menuLabel": "Version actions",
         "rename": "Rename",
@@ -368,16 +356,6 @@
         "body": "Sign in to create or browse personal workspaces."
       }
     },
-    "placeholder": {
-      "comingSoonKicker": "Coming soon",
-      "surahsTitle": "Surahs · {workspace}",
-      "surahsBody": "The workspace-aware surah list is on its way. Until then, keep using the existing reader.",
-      "surahTitle": "Surah {number} · {workspace}",
-      "surahBody": "The workspace-aware reader is being built. Open the legacy reader from the surah index for now.",
-      "tagsTitle": "Tags · {workspace}",
-      "tagsBody": "Workspace tag management is being built. Stay tuned.",
-      "backToDashboard": "Back to /segmentation"
-    },
     "notFoundWorkspace": {
       "title": "Workspace not found.",
       "body": "This workspace is private, doesn't exist, or you don't have access to it.",
@@ -398,8 +376,7 @@
       "backToDashboard": "Workspaces",
       "backToDashboardAria": "Back to the segmentation dashboard",
       "noActiveVersionTitle": "No active version here.",
-      "noActiveVersionBody": "This workspace doesn't have an active segmentation for this surah yet.",
-      "backToDashboardCta": "Back to workspaces"
+      "noActiveVersionBody": "This workspace doesn't have an active segmentation for this surah yet."
     }
   },
   "auth": {
