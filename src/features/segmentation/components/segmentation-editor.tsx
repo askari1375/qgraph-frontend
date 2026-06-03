@@ -29,7 +29,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
-import { toArabicDigits } from "@/features/quran/lib/format"
+import { AyahMarker } from "@/features/quran/components/ayah-marker"
 import { hexToSegmentColors } from "@/lib/color"
 import { cn } from "@/lib/utils"
 import type { Ayah } from "@/services/quran"
@@ -346,13 +346,10 @@ function EditorSegmentCard({
                 className="font-[family-name:var(--font-arabic)] text-2xl leading-[2.15] md:text-[2.1rem] md:leading-[2.1]"
               >
                 {ayah.text_ar}
-                <span
-                  aria-hidden
-                  className="ms-2 inline-flex select-none items-center text-foreground/70"
-                >
-                  {"۝"}
-                  {toArabicDigits(ayah.number_in_surah)}
-                </span>
+                <AyahMarker
+                  number={ayah.number_in_surah}
+                  className="ms-2 text-foreground/70"
+                />
               </p>
               <span className="sr-only">{ayahLabel(ayah)}</span>
               {canSplit ? (

@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties } from "react"
 
-import { toArabicDigits } from "@/features/quran/lib/format"
+import { AyahMarker } from "@/features/quran/components/ayah-marker"
 import { hexToSegmentColors } from "@/lib/color"
 import { cn } from "@/lib/utils"
 
@@ -86,19 +86,16 @@ export function OverviewCard({
           )}
         >
           {showRangeOnly ? (
-            <span>{rangeLabel ? `۝ ${rangeLabel}` : ariaLabel}</span>
+            <span>{rangeLabel ?? ariaLabel}</span>
           ) : content.kind === "ayahs" ? (
             content.ayahs.map((ayah, idx) => (
               <Fragment key={ayah.number_global}>
                 {idx > 0 ? " " : null}
                 <span>{ayah.text_ar}</span>
-                <span
-                  aria-hidden
-                  className="mx-1 inline-flex select-none items-center text-foreground/65"
-                >
-                  {"۝"}
-                  {toArabicDigits(ayah.number_in_surah)}
-                </span>
+                <AyahMarker
+                  number={ayah.number_in_surah}
+                  className="mx-1 text-foreground/65"
+                />
               </Fragment>
             ))
           ) : (

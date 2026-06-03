@@ -1,5 +1,6 @@
-import { toArabicDigits } from "@/features/quran/lib/format"
 import type { Ayah } from "@/services/quran"
+
+import { AyahMarker } from "./ayah-marker"
 
 export function AyahBlock({ ayah, srLabel }: { ayah: Ayah; srLabel: string }) {
   return (
@@ -13,13 +14,10 @@ export function AyahBlock({ ayah, srLabel }: { ayah: Ayah; srLabel: string }) {
         className="font-[family-name:var(--font-arabic)] text-2xl leading-[2.15] md:text-[2.1rem] md:leading-[2.1]"
       >
         {ayah.text_ar}
-        <span
-          aria-hidden
-          className="ms-2 inline-flex select-none items-center text-foreground/70"
-        >
-          {"۝"}
-          {toArabicDigits(ayah.number_in_surah)}
-        </span>
+        <AyahMarker
+          number={ayah.number_in_surah}
+          className="ms-2 text-foreground/70"
+        />
       </p>
       <span className="sr-only">{srLabel}</span>
     </li>

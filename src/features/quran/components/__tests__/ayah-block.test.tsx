@@ -39,8 +39,15 @@ describe("AyahBlock", () => {
         srLabel="Ayah 286 of surah 1"
       />
     )
-    // U+06DD + Arabic-Indic digits for 286 = ٢٨٦
-    expect(screen.getByText(/۝٢٨٦/)).toBeInTheDocument()
+    // The ornament is drawn as SVG (not the U+06DD glyph) so its rendering
+    // does not depend on font OpenType substitution; the verse number sits
+    // inside it as Arabic-Indic digits (286 = ٢٨٦).
+    const marker = document.querySelector(
+      "[data-ayah-marker]"
+    ) as HTMLElement | null
+    expect(marker).not.toBeNull()
+    expect(marker!.getAttribute("data-ayah-number")).toBe("286")
+    expect(marker!.textContent).toBe("٢٨٦")
   })
 
   it("includes a screen-reader label with the ayah ordinal", () => {

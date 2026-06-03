@@ -93,7 +93,10 @@ describe("OverviewCard", () => {
     const card = document.querySelector(
       "[data-overview-card]"
     ) as HTMLElement
-    expect(card.textContent).toContain("۝")
+    const markers = card.querySelectorAll("[data-ayah-marker]")
+    expect(markers).toHaveLength(2)
+    expect(markers[0].getAttribute("data-ayah-number")).toBe("1")
+    expect(markers[1].getAttribute("data-ayah-number")).toBe("2")
   })
 
   it("applies the requested aria-label", () => {

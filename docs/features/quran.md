@@ -60,7 +60,9 @@ Quran paths live in `src/services/quran/paths.ts`:
 ## Text Rendering Rules
 
 - Arabic Quran text uses `var(--font-arabic)`.
-- Ayah markers render `۝` plus Arabic-Indic digits.
+- Ayah markers (`AyahMarker`) are drawn as a thin inline SVG circle with the
+  Arabic-Indic verse number centred inside, so the marker renders the same
+  on every device regardless of font OpenType-substitution support.
 - Screen-reader labels are translated via `quran.reader`.
 - Route headings use the Arabic surah name as the visible `h1`.
 - Use logical CSS for layout so the same components work under Farsi RTL UI.
