@@ -18,6 +18,21 @@ export const metadata: Metadata = {
     template: "%s · QGraph",
   },
   description: "QGraph helps you read, search, and explore the Qur'an with clarity.",
+  icons: {
+    icon: [
+      {
+        url: "/favicon_light.png",
+        sizes: "64x64",
+        type: "image/png",
+      },
+      {
+        url: "/favicon_dark.png",
+        sizes: "64x64",
+        type: "image/png",
+        media: "(prefers-color-scheme: dark)",
+      },
+    ],
+  },
   alternates: {
     canonical: "/",
   },
